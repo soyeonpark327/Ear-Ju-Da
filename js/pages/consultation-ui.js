@@ -10,8 +10,15 @@ export const dateTime = (value) => {
     timeStyle: "short",
   });
 };
-export const schedule = (booking) =>
-  `${dateTime(booking.slot?.start_at)} ~ ${dateTime(booking.slot?.end_at)} · 한국 시간`;
+const shortDay = (value) =>
+  new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "long", day: "numeric", weekday: "short" }).format(new Date(value));
+const shortTime = (value) =>
+  new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(value));
+export const schedule = (booking) => {
+  const s = booking.slot?.start_at, e = booking.slot?.end_at;
+  if (!s || !Number.isFinite(new Date(s).getTime())) return "시간 정보가 없어요";
+  return `${shortDay(s)} ${shortTime(s)} ~ ${shortTime(e)}`;
+};
 export const stateLabel = (state) =>
   ({
     confirmed: "예약된 상담",
