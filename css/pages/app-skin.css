@@ -1,0 +1,182 @@
+/* 기존 화면(로그인·내 상담·AI 보고서·알림함)을 새 모바일 디자인(mobile-design.css)과 같은 톤으로 맞춘다.
+   <body class="app-skin">인 화면에만 적용된다. 구조·동작은 그대로 두고 겉모양만 바꾼다. */
+@font-face {
+  font-family: ReferencePretendard;
+  src: url("../../assets/fonts/PretendardVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+body.app-skin {
+  --cyan: #20c5e3;
+  --cyan-ink: #0a9fbd;
+  --cyan-soft: #e6f9fd;
+  --ink: #080a0e;
+  --muted: #85899a;
+  --panel: #f2f3f7;
+  --line: #d4d6e2;
+  font-family: ReferencePretendard, "Apple SD Gothic Neo", sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink);
+  background: #f4f5f7;
+}
+.app-skin .app {
+  width: 100%;
+  max-width: 402px;
+  min-height: 100vh;
+  margin: 0 auto;
+  background: #fff;
+}
+.app-skin.has-tabbar .app {
+  padding-bottom: 88px;
+}
+
+/* 상단 헤더 */
+.app-skin .page-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 24px;
+  border-bottom: 1px solid #cdd0da;
+  background: #fff;
+}
+.app-skin .page-header h1 {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* 버튼 */
+.app-skin .primary {
+  border: 0;
+  border-radius: 14px;
+  background: var(--cyan);
+  color: #fff;
+  font-weight: 700;
+}
+.app-skin .outline {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 600;
+}
+.app-skin button:disabled {
+  opacity: 0.5;
+}
+
+/* 입력 */
+.app-skin input:not([type="checkbox"]):not([type="radio"]),
+.app-skin textarea,
+.app-skin select {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  font-family: inherit;
+}
+.app-skin input:focus-visible,
+.app-skin textarea:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 1px;
+}
+
+/* 카드 */
+.app-skin .consultation-card,
+.app-skin .notification-entry {
+  border: 0;
+  border-radius: 20px;
+  background: var(--panel);
+  box-shadow: none;
+}
+.app-skin .notification-entry.is-unread {
+  background: var(--cyan-soft);
+}
+.app-skin .consultation-badge {
+  border-radius: 10px;
+  background: #fff;
+  color: var(--cyan-ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+.app-skin .consultation-card h2 {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* 필터 칩 (오답노트 목록 칩과 같은 모양) */
+.app-skin .consultation-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.app-skin .consultation-filters button {
+  min-height: 32px;
+  padding: 5px 16px;
+  border: 0;
+  border-radius: 20px;
+  background: #e4e4e9;
+  color: #666;
+  font-size: 13px;
+  font-weight: 600;
+}
+.app-skin .consultation-filters button[aria-pressed="true"] {
+  background: var(--cyan);
+  color: #fff;
+}
+
+/* 보조 글씨 */
+.app-skin .status,
+.app-skin .consultation-intro,
+.app-skin .hint {
+  color: var(--muted);
+}
+
+/* 하단 탭 (새 디자인과 동일) */
+.app-skin .r-bottom-navigation {
+  position: fixed;
+  z-index: 30;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 402px;
+  height: 72px;
+  padding: 14px 13px 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid #e4e5ea;
+  background: #fff;
+}
+.app-skin .r-bottom-navigation a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: #333;
+  font-size: 11px;
+  line-height: 16px;
+  text-decoration: none;
+}
+.app-skin .r-bottom-navigation a[aria-current="page"] {
+  color: var(--cyan-ink);
+  font-weight: 700;
+}
+.app-skin .r-bottom-navigation svg {
+  width: 19px;
+  height: 19px;
+}
+@media (max-width: 401px) {
+  .app-skin .r-bottom-navigation {
+    left: 0;
+    transform: none;
+  }
+}
+
+/* 보고서: 후기 쓰기 버튼과 아래 제목 사이 여백 */
+.app-skin .review-slot {
+  margin-bottom: 24px;
+}
