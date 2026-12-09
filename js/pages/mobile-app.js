@@ -76,7 +76,6 @@ function expertPortrait(e) {
     박미경: "park",
     "정광일 노무사": "jung",
     정광일: "jung",
-    정성호: "jung",
   }[e.name];
   return (
     e.avatar_url ||
@@ -198,12 +197,27 @@ async function home() {
       keyword: $('.r-search input[name="keyword"]').value.trim(),
     });
   };
-  $$(".r-expert").forEach((card) => {
-    card.href = href("expert-booking", { id: "preview-lee" });
-  });
-  $$(".r-popular li>a").forEach((card) => {
-    card.href = href("note-detail", { id: "preview-contract" });
-  });
+  // 시안 카드 자리를 실제 DB의 승인된 베테랑·인기 오답노트로 채운다 (실패하면 시안 그대로)
+  try {
+    const experts = await (await import("../api/experts.js")).getExperts();
+    const box = $(".r-expert")?.parentElement;
+    if (box && experts.length) box.replaceChildren(...experts.slice(0, 6).map((e) => expertCard(e)));
+  } catch {
+    /* 연결 실패 시 시안 카드 유지 */
+  }
+  try {
+    const notes = await (await import("../api/notes.js")).getNotes({ sort: "popular" });
+    $$(".r-popular li").forEach((li, i) => {
+      const n = notes[i];
+      if (!n) return (li.hidden = true);
+      li.querySelector("strong").textContent = n.author?.profiles?.name ?? "";
+      li.querySelector("p").textContent = n.title;
+      li.querySelector("small").textContent = `총 ${n.purchase_count ?? 0}명 열람`;
+      li.querySelector("a").href = href("note-detail", { id: n.id });
+    });
+  } catch {
+    /* 연결 실패 시 시안 노트 유지 */
+  }
 }
 async function loadExpert() {
   const api = await import("../api/experts.js");
