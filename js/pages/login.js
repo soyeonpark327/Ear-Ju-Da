@@ -26,6 +26,18 @@ const next = (() => {
     return "home.html";
   }
 })();
+// next 없이 로그인한 베테랑은 베테랑 앱 화면으로
+const hasNext = new URLSearchParams(location.search).has("next");
+async function goAfterLogin() {
+  if (!hasNext) {
+    try {
+      if ((await getMyProfile())?.role === "veteran") return location.replace("veteran-preview.html");
+    } catch {
+      /* 확인 못 하면 기본 화면으로 */
+    }
+  }
+  location.replace(next);
+}
 $("back").href = next;
 $("continue").href = next;
 
@@ -125,7 +137,7 @@ $("auth-form").onsubmit = async (e) => {
     } else {
       await signInWithId(id, password);
     }
-    location.replace(next);
+    await goAfterLogin();
   } catch (err) {
     status("auth-status", friendly(err.message));
   } finally {
@@ -205,7 +217,7 @@ $("choose-submit").onclick = async () => {
   try {
     const role = document.querySelector('input[name="first-role"]:checked').value;
     await chooseMyRole(role);
-    location.replace(next);
+    await goAfterLogin();
   } catch (err) {
     status("choose-status", friendly(err.message));
     $("choose-submit").disabled = false;
@@ -215,7 +227,7 @@ $("choose-submit").onclick = async () => {
 async function afterSocialLogin() {
   const me = await getMyProfile();
   if (me?.role_confirmed === false) showChooseRole();
-  else location.replace(next);
+  else await goAfterLogin();
 }
 
 // 소셜 로그인에서 돌아왔을 때: 성공이면 원래 화면으로, 실패면 이유를 보여준다
