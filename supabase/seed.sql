@@ -6,7 +6,7 @@
 -- 데모 계정 (비밀번호 모두 demo1234!)
 --   청년  kim@example.com   김대표 (기획서 시나리오 주인공)
 --   청년  park@example.com  박청년
---   베테랑 lee@example.com   이정훈 (제조·납품계약)  외 베테랑 5명은 아래 참고
+--   베테랑 lee@example.com   이승호 위원 (제조·납품계약)  외 베테랑 5명은 아래 참고
 --   베테랑 oh@example.com    오명수 (승인 대기 상태 → 관리자 승인 데모용)
 --   관리자 admin@example.com 관리자 (014 적용 후, 경력 인증 승인 화면 admin.html)
 -- =========================================================
@@ -96,10 +96,10 @@ declare
   v_kim  uuid := pg_temp.demo_user('kim@example.com',  '김대표', 'youth');
   v_park uuid := pg_temp.demo_user('park@example.com', '박청년', 'youth');
   -- 베테랑
-  v_lee   uuid := pg_temp.demo_user('lee@example.com',   '이정훈', 'veteran');
-  v_mk    uuid := pg_temp.demo_user('mk@example.com',    '박미경', 'veteran');
+  v_lee   uuid := pg_temp.demo_user('lee@example.com',   '이승호 위원', 'veteran');
+  v_mk    uuid := pg_temp.demo_user('mk@example.com',    '박정미 대표', 'veteran');
   v_choi  uuid := pg_temp.demo_user('choi@example.com',  '최동수', 'veteran');
-  v_ys    uuid := pg_temp.demo_user('ys@example.com',    '김영숙', 'veteran');
+  v_ys    uuid := pg_temp.demo_user('ys@example.com',    '정광일 노무사', 'veteran');
   v_jung  uuid := pg_temp.demo_user('jung@example.com',  '정성호', 'veteran');
   v_han   uuid := pg_temp.demo_user('han@example.com',   '한상철', 'veteran');
   v_oh    uuid := pg_temp.demo_user('oh@example.com',    '오명수', 'veteran');
@@ -126,17 +126,17 @@ begin
 
   -- ---------- 베테랑 정보 ----------
   insert into public.experts (id, headline, industry, career_years, career_summary, keywords, price_points, verification) values
-  (v_lee, '자동차 부품사 구매팀 30년', '제조', 30,
-   E'1994~2024 국내 자동차 부품사 구매팀 (팀장 12년)\n협력사 200여 곳과 납품 계약·단가 협상 담당\n신규 협력사 발굴 및 품질 문제로 인한 계약 해지 분쟁 다수 경험',
+  (v_lee, '자동차 부품사 구매팀', '제조', 32,
+   E'발주처 계약 실무 30년, 납품 단가 분쟁 47건 대응\n1992~2024 국내 자동차 부품사 구매팀 (팀장 12년)\n협력사 200여 곳과 납품 계약·단가 협상 담당',
    '{제조공정,납품계약,단가협상,협력사관리}', 3000, 'approved'),
-  (v_mk, '대형마트 MD 25년', '유통', 25,
-   E'대형마트 가공식품·생활용품 MD 25년\n중소기업 신규 입점 심사 연 300건 이상 검토\nPB 상품 기획 및 납품업체 재고·물류 관리',
+  (v_mk, '중소 제조 창업 · 폐업 경험', '제조', 26,
+   E'제조업 창업부터 폐업까지, 현장 실무 경험\n생활용품 제조사 창업·운영 18년, 폐업 정리 후 재창업\n대형마트 납품·입점 협상 경험',
    '{유통,입점,판로개척,재고관리}', 2500, 'approved'),
   (v_choi, '세무서 출신 세무사 28년', '세무', 28,
    E'국세청 세무서 조사과 15년, 이후 세무사 사무소 운영 13년\n스타트업·소상공인 기장 및 세무조사 대응\n정부 지원사업 사업비 정산 자문',
    '{세무,부가세,법인세,지원금정산}', 3000, 'approved'),
-  (v_ys, '대기업 인사팀 27년', '인사·노무', 27,
-   E'제조 대기업 인사팀 27년 (채용·노무·평가 담당)\n노사 협의 및 노동 분쟁 대응\n현재 스타트업 대상 인사 제도 자문',
+  (v_ys, '제조업 노무 · 산업 안전', '인사·노무', 22,
+   E'제조업 현장을 이해하는 노무·산업안전 전문가\n공인노무사 22년, 제조 현장 노무 자문 300곳 이상\n근로계약·산업안전 점검과 노동 분쟁 대응',
    '{노무,채용,근로계약,조직관리}', 2500, 'approved'),
   (v_jung, '종합상사 해외영업 32년', '무역', 32,
    E'종합상사 해외영업 32년 (동남아·중동·남미 주재원 11년)\n40여 개국 바이어 발굴 및 수출 계약\n무역 사기·대금 미회수 사고 대응',
