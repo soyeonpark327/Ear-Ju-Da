@@ -233,3 +233,30 @@ body.app-skin {
   margin-bottom: 2px;
 }
 }
+
+
+/* Keep the auth header below the screen edge without drawing an OS status bar. */
+.auth-page .page-header {
+  height: auto;
+  min-height: 80px;
+  padding-top: calc(24px + env(safe-area-inset-top));
+}
+.auth-page .page-header > a {
+  width: 44px;
+  margin-left: -8px;
+}
+.consultation-page .consultation-login-state {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--panel);
+  color: #495366;
+}
+.consultation-page .consultation-login-state .consultation-login {
+  margin: 0;
+}
+.consultation-page [hidden] {
+  display: none !important;
+}

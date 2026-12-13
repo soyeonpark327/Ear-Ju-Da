@@ -36,6 +36,10 @@ async function load() {
   try {
     const api = await services();
     me = await api.getCurrentUser();
+    const filters = document.querySelector(".consultation-filters");
+    const tools = document.querySelector(".consultation-tools");
+    filters.hidden = tools.hidden = !me;
+    $("consultations-status").classList.toggle("consultation-login-state", !me);
     if (!me) {
       loginRequired("consultations-status");
       return;
