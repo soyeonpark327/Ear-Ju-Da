@@ -1,5 +1,7 @@
+import { inVeteranFlow, veteranRoute } from "./veteran-navigation.js?v=1";
 import { demo, money, route, status, init, goLogin, notice } from "./ui.js";
 
+const screenRoute = inVeteranFlow ? veteranRoute : route;
 init();
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -106,7 +108,7 @@ async function save(published) {
       note = { ...note, ...next };
     } else {
       note = await api.createNote(next);
-      history.replaceState(null, "", route("note-editor.html", { id: note.id }));
+      history.replaceState(null, "", screenRoute("note-editor.html", { id: note.id }));
     }
     dirty = false;
     status("editor-form-status", published ? "노트를 공개했어요." : "임시 저장했어요.");
@@ -144,7 +146,7 @@ $("delete-note").onclick = () => {
       if (sold) await api.updateNote(note.id, { is_published: false });
       else await api.deleteNote(note.id);
       dirty = false;
-      location.href = route("my-notes.html");
+      location.href = screenRoute("my-notes.html");
     } finally { busy = false; $("delete-note").disabled = false; }
   }, sold ? "비공개로 바꾸기" : "삭제하기");
 };

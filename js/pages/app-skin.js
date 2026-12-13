@@ -1,6 +1,6 @@
 // 기존 화면에 새 디자인과 같은 하단 탭을 붙인다. <body class="app-skin" data-tab="consultations">
 const tab = document.body.dataset.tab;
-if (tab) {
+if (tab && !document.body.classList.contains("veteran-subpage")) {
   const demo = new URLSearchParams(location.search).get("demo") === "1";
   const items = [
     ["home", "홈", '<path d="m3 10 9-8 9 8v12h-6v-8H9v8H3Z"/>'],

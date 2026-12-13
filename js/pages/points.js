@@ -1,4 +1,6 @@
+import { inVeteranFlow, veteranRoute } from "./veteran-navigation.js?v=1";
 import { demo, money, status, init, goLogin, route } from "./ui.js";
+const screenRoute = inVeteranFlow ? veteranRoute : route;
 init();
 const $ = (id) => document.getElementById(id);
 let busy = false;
@@ -40,7 +42,7 @@ function renderHistory(rows) {
       const href = demo
         ? ""
         : row.ref?.booking_id
-          ? route("chat.html", { id: row.ref.booking_id })
+          ? screenRoute("chat.html", { id: row.ref.booking_id })
           : row.ref?.note_id
             ? route("note-detail.html", { id: row.ref.note_id })
             : "";

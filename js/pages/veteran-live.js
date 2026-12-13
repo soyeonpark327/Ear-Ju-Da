@@ -1,3 +1,5 @@
+import { veteranRoute } from "./veteran-navigation.js?v=1";
+
 // 베테랑 앱(veteran-preview.html)을 실제 데이터로 채운다. ?demo=1이면 시안 그대로 둔다.
 const demo = new URLSearchParams(location.search).get("demo") === "1";
 const $ = (s, root = document) => root.querySelector(s);
@@ -29,7 +31,7 @@ function rebind(el, onClick) {
   el.replaceWith(fresh);
   return fresh;
 }
-const go = (page) => () => (location.href = page);
+const go = (page, values) => () => (location.href = veteranRoute(page, values));
 function el(tag, cls, text) {
   const n = document.createElement(tag);
   if (cls) n.className = cls;
@@ -55,7 +57,7 @@ async function fillHome(d) {
     $(".v-next-person b", card).textContent = next.youth_name;
     $(".v-next-person p", card).textContent = next.topic;
     $(".v-next-person strong", card).textContent = `${money(b?.price_points)}P`;
-    rebind(enter, go(`chat.html?id=${next.id}`));
+    rebind(enter, go("chat.html", { id: next.id }));
   } else {
     $("h2", card).textContent = "예정된 상담이 없어요";
     $(".v-next-person", card).hidden = true;
@@ -108,11 +110,14 @@ async function fillMypage(d, me) {
   const img = $("img", prof);
   const photo = portrait(p.name) || me.avatar_url;
   if (photo) img.src = photo;
+  else img.src = icon("person");
   img.alt = `${p.name} 프로필`;
   $("span b", prof).textContent = p.name;
   $("span p", prof).textContent = p.headline;
   const v = $(".v-verified");
-  $("header span", v).textContent = p.verification === "approved" ? p.trust_label || "인증 완료" : p.verification === "pending" ? "승인 대기" : "다시 확인 필요";
+  $("header span", v).textContent = p.verification === "approved" ? "인증 완료" : p.verification === "pending" ? "승인 대기" : "다시 확인 필요";
+  const trust = $("p", v);
+  trust.replaceChildren("신뢰 등급 ", el("em", null, p.trust_label || "확인 중"));
   $(".v-badges", v).replaceChildren(...(p.badges || []).map((b) => el("b", null, b)));
   const menu = $$(".v-my-menu button");
   rebind(menu[0], go("my-notes.html"));
@@ -188,7 +193,7 @@ function renderDay() {
     if (s.booking_id) {
       a.setAttribute("role", "button");
       a.tabIndex = 0;
-      a.onclick = go(`chat.html?id=${s.booking_id}`);
+      a.onclick = go("chat.html", { id: s.booking_id });
     }
     after.after(a);
     after = a;
@@ -254,12 +259,19 @@ async function start() {
   ]);
   api = { ...auth, ...experts, ...bookings, ...points };
   const me = await api.getMyProfile();
-  if (!me) return location.replace(`login.html?next=${encodeURIComponent(location.pathname)}`);
+  if (!me) return location.replace(`login.html?next=${encodeURIComponent(location.pathname + location.search)}`);
   if (me.role !== "veteran") return location.replace("home.html");
   const d = await api.getMyDashboard();
-  if (!d.registered) return location.replace("expert-setup.html");
+  if (!d.registered) return location.replace(veteranRoute("expert-setup.html"));
   document.title = "베테랑 | 이어주다";
   await Promise.all([fillHome(d), fillIncome(d), fillMypage(d, me), loadSchedule()]);
   bindScheduleSave();
+  $(".v-app").hidden = false;
+  $(".v-load-state").hidden = true;
 }
-start().catch((e) => toast(e.message || "정보를 불러오지 못했어요. 새로고침해 주세요."));
+start().catch(() => {
+  const state = $(".v-load-state");
+  const retry = el("button", "v-primary", "다시 불러오기");
+  retry.onclick = () => location.reload();
+  state.replaceChildren("베테랑 정보를 불러오지 못했어요.", retry);
+});

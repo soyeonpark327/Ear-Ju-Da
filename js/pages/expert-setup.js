@@ -1,3 +1,4 @@
+import { inVeteranFlow, veteranTab } from "./veteran-navigation.js?v=1";
 import { demo, money, notice, status, init, goLogin, route } from "./ui.js";
 init();
 const $ = (id) => document.getElementById(id);
@@ -151,7 +152,7 @@ function showNext() {
   const a = document.createElement("a");
   a.id = "setup-next";
   a.className = "outline full setup-next";
-  a.href = route("expert-dashboard.html");
+  a.href = inVeteranFlow ? veteranTab("mypage") : route("expert-dashboard.html");
   a.textContent = "대시보드로 가기";
   $("setup-form").append(a);
 }

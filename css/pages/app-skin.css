@@ -180,3 +180,27 @@ body.app-skin {
 .app-skin .review-slot {
   margin-bottom: 24px;
 }
+
+.veteran-subpage .page-header > a {
+  display: grid;
+  min-width: 24px;
+  min-height: 44px;
+  place-items: center;
+}
+.veteran-subpage .r-bottom-navigation a {
+  min-height: 44px;
+  color: #8a9099;
+  font-size: 13px;
+}
+.veteran-subpage .r-bottom-navigation a[aria-current="page"] {
+  color: #111827;
+}
+.veteran-subpage .r-bottom-navigation img {
+  display: block;
+  margin-bottom: 2px;
+}
+.consultation-page .consultation-login {
+  display: block;
+  margin-top: 8px;
+  padding-inline: 14px;
+}
