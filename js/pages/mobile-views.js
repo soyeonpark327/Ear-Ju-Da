@@ -1,3 +1,4 @@
+import { notes as demoNotes } from "./demo-data.js";
 import { applyFinalMetrics } from "./mobile-design-tokens.js?v=recent-pills-1";
 // Exact supplied examples are isolated from authenticated production data.
 const params = new URLSearchParams(location.search);
@@ -126,9 +127,14 @@ function home() {
     )
     .join("")}</ol></section></main>${bottomNavigation()}`;
 }
+function profileId() {
+  const id = params.get("id");
+  return ["preview-lee", "demo-lee", "demo-jung"].includes(id) ? id : "demo-lee";
+}
 function profile() {
   const cal = params.get("calendar") === "1";
-  return `${statusbar()}${header(params.get("id") === "preview-lee" ? "상담하기" : "예약하기")}<main id="main" class="r-profile">${expertIntro()}${cal ? calendar() : `<div class="r-profile-actions"><a href="${link("expert-booking", `id=${params.get("id") === "preview-lee" ? "preview-lee" : "demo-lee"}&calendar=1`)}">${icon("calendar")} 날짜 선택</a><a href="veteran-reviews.html">${icon("chat")} 후기 보기</a></div>`}</main>`;
+  const id = profileId();
+  return `${statusbar()}${header("상담하기")}<main id="main" class="r-profile">${id === "demo-jung" ? `<section class="r-profile-summary"><img src="${portrait("jung")}" alt=""/><div><h2>정광일 노무사</h2><p>제조업 노무 · 산업 안전</p></div></section>` : expertIntro()}${cal ? calendar() : `<div class="r-profile-actions"><a href="${link("expert-booking", `id=${profileId()}&calendar=1`)}">${icon("calendar")} 날짜 선택</a><a href="veteran-reviews.html">${icon("chat")} 후기 보기</a></div>`}</main>`;
 }
 function calendar() {
   return `<section class="r-calendar-section"><h2>${icon("calendar")} 날짜와 시간을 선택해주세요</h2><div class="r-month"><button id="r-prev-month" aria-label="이전 달">‹</button><b id="r-month-label">2026년 10월</b><button id="r-next-month" aria-label="다음 달">›</button></div><div class="r-weekdays">${"일월화수목금토"
@@ -136,15 +142,37 @@ function calendar() {
     .map((n) => `<span>${n}</span>`)
     .join(
       "",
-    )}</div><div class="r-calendar" id="r-calendar"></div><a class="r-primary" id="r-reserve" href="${link("booking", `id=${params.get("id") === "preview-lee" ? "preview-lee" : "demo-lee"}&date=2026-10-24`)}">상담 예약하기</a></section>`;
+    )}</div><div class="r-calendar" id="r-calendar"></div><a class="r-primary" id="r-reserve" href="${link("booking", `id=${profileId()}&date=2026-10-24`)}">상담 예약하기</a></section>`;
 }
 function booking() {
   return `${statusbar()}${header("예약하기")}<main id="main" class="r-booking"><div class="r-date-strip">${["토", "일", "월", "화", "수"].map((n, i) => `<button class="${i === 2 ? "selected" : ""}" data-date="${24 + i}" aria-pressed="${i === 2}"><span>${n}</span><b>${24 + i}</b></button>`).join("")}</div><h2 id="r-day-heading">목요일</h2><div class="r-times"><button aria-pressed="true">14:00</button><button aria-pressed="false">16:00</button></div><div class="r-modes"><button class="r-mode selected" data-mode="call" aria-pressed="true"><span class="r-mode-icon">${icon("phone")}</span><span><b>1시간 1:1 통화 상담</b><small>자료를 공유하고 베테랑의 피드백까지</small></span><strong>12,000P</strong><i>추천</i></button><button class="r-mode" data-mode="chat" aria-pressed="false"><span class="r-mode-icon">${icon("chat")}</span><span><b>1시간 1:1 채팅 상담</b><small>채팅으로 편하게 질문</small></span><strong>10,000P</strong></button></div><div class="r-policies"><p>${icon("shield")}<span>결제한 포인트는 <b>상담이 끝난 뒤</b>에 베테랑에게 전달됩니다. 그 전까지는 플랫폼이 보관합니다.</span></p><p><span class="r-red-cross">×</span><span>상대방이 응답하지 않을 경우 <b>포인트는 환급되지 않으며, 신뢰 등급이 하락</b>합니다.</span></p></div><footer class="r-booking-footer"><button class="r-primary" id="r-book-submit">목요일 14:00으로 예약하기</button><p>보유 포인트 <b>31,500P</b></p></footer></main>`;
 }
 const question =
   "거래처가 납품 단가를 갑자기 낮추자고 해요. 어떻게 대응해야 할지 모르겠어요.";
-function matchResult(text = question) {
-  return `<section class="r-match-thread"><p class="r-user-bubble">${text}</p><div class="r-ai-reply"><span class="r-ai-avatar">✦</span><div><small>이어주다 Ai</small><p>납품 단가 분쟁을 많이 다뤄본 베테랑을 찾았어요.</p><article class="r-match-card"><div class="r-match-person"><img src="${portrait()}" alt=""/><div><h2>이승호 위원</h2><small>자동차 부품사 구매팀 | 2024년 정년퇴임</small></div><span><b>94</b><small>매칭</small></span></div><p>발주처 계약 실무 30년, 납품 단가 분쟁 47건 대응</p><div class="r-match-actions"><a href="${link("expert-booking", "id=demo-lee")}">프로필 보기</a><a href="${link("expert-booking", "id=demo-lee&calendar=1")}">상담 예약</a></div></article></div></div></section>`;
+function matchResult(concern = question) {
+  const labor = /근로|채용|노무|직원/.test(concern);
+  const expert = people[labor ? 2 : 0];
+  const reason = labor
+    ? "제조 현장의 노무와 산업 안전을 맡아온 베테랑이에요. 채용 전에 확인할 계약 조항을 함께 살펴볼 수 있어요."
+    : "발주처 계약 실무 30년, 납품 단가 분쟁 47건 대응";
+  return `<section class="r-match-thread">
+    <p class="r-user-bubble"></p>
+    <div class="r-ai-reply">
+      <span class="r-ai-avatar" aria-hidden="true">${icon("spark")}</span>
+      <div>
+        <small>이어주다 Ai</small>
+        <p>고민과 관련된 베테랑을 찾았어요.</p>
+        <article class="r-match-card">
+          <div class="r-match-person"><img src="${portrait(expert.photo)}" alt=""/><div><h2>${expert.name}</h2><small>${expert.headline}</small></div></div>
+          <p>${reason}</p>
+          <div class="r-match-actions">
+            <a href="${link("expert-booking", "id=" + expert.id)}">프로필 보기</a>
+            <a href="${link("expert-booking", "id=" + expert.id + "&calendar=1")}">상담 예약</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>`;
 }
 function matching() {
   const result = params.get("demo") === "1" && params.get("result") === "1";
@@ -178,6 +206,42 @@ const noteItems = [
 ];
 function notes() {
   return `${statusbar()}${header("오답노트")}<main id="main" class="r-notes"><nav class="r-note-filters">${["계약", "노무", "세무", "자금", "판로"].map((n, i) => `<button aria-pressed="${i === 0}">${n}</button>`).join("")}</nav><div class="r-note-list">${noteItems.map((n, i) => `<a class="r-note" href="${link("note-detail", "id=" + ["demo-contract", "demo-funding", "demo-export"][i])}"><div><span class="r-cross">×</span><section><h2>${n.title}</h2><p>${n.name} <span>${n.job}</span></p></section></div><footer><span>${n.loss} <b>${n.amount}</b></span><strong>${n.price}</strong></footer></a>`).join("")}</div></main>${bottomNavigation()}`;
+}
+export function renderNoteSummary(note, { locked = false } = {}) {
+  const main = document.querySelector(".r-detail");
+  main.classList.add("r-detail-summary");
+  main.querySelector(".r-category").textContent = note.industry || "오답노트";
+  main.querySelector(".r-note-overview > h2").textContent = note.title;
+  main.querySelector(".r-note-meta").hidden = true;
+  const author = main.querySelector(".r-author");
+  const name = document.createElement("b");
+  name.textContent = note.author?.profiles?.name || "베테랑";
+  const headline = document.createElement("p");
+  headline.textContent = note.author?.headline || "";
+  author.replaceChildren(name, headline);
+  const summary = document.createElement("p");
+  summary.className = "r-note-summary";
+  summary.textContent = note.summary || "미리보기가 등록되지 않았어요.";
+  main.querySelector(".r-preview").replaceChildren(
+    noteSectionHeading("무료 미리보기"),
+    summary,
+  );
+  const full = main.querySelector(".r-locked");
+  full.replaceChildren(noteSectionHeading("전체 오답노트"));
+  if (locked) {
+    const notice = document.createElement("div");
+    notice.className = "r-note-lock-notice";
+    notice.textContent = "구매 후 전체 내용을 확인할 수 있어요.";
+    notice.insertAdjacentHTML("beforeend", icon("lock"));
+    full.append(notice);
+  }
+  main.querySelector(".r-purchase b").textContent =
+    Number(note.price_points ?? 0).toLocaleString("ko-KR") + "P";
+}
+function noteSectionHeading(label) {
+  const heading = document.createElement("h2");
+  heading.textContent = label;
+  return heading;
 }
 function detail() {
   return `${statusbar()}${header("오답노트", "notes")}<main id="main" class="r-detail"><section class="r-note-overview"><span class="r-category">계약</span><h2>초보 창업가가 제조사 계약 시 놓치면 100% 손해<br class="r-wide-break"/>보는 조항 5가지</h2><div class="r-author"><img src="${portrait()}" alt=""/><div><b>이승호 위원</b><p>자동차 부품사 구매팀 32년</p></div></div><p class="r-note-meta">오답 5개 | 계약서 서식 1종 | 214명 열람</p></section><section class="r-preview"><h2>무료 미리보기 <span>오답 3 / 5</span></h2><div class="r-timeline"><div class="r-timeline-row"><span>${icon("paper")}</span><section><small>문제</small><h3>”품질 기준은 추후 협의한다”</h3></section></div><div class="r-timeline-row"><span class="bad">×</span><section><small>당시 판단</small><p>’추후 협의’라고 적혀 있으니 나중에 우리 의견도<br/>반영되겠지. 일단 계약부터 따내자.</p></section></div><div class="r-timeline-row"><span class="bad">!</span><section><small>결과</small><p>거래처가 정한 기준으로 불량 판정을 받아 반품·재작업<br/>비용 <b class="red">2,500만 원</b>을 떠안았어요.</p></section></div><div class="r-timeline-row"><span class="good">✓</span><section><small class="cyan">정답</small><div class="r-answer">’합의 전까지는 KS 규격을 따른다’처럼 <em>임시기준<br/>이라도 계약서에 꼭 적어놓으세요.</em></div></section></div></div></section><section class="r-locked"><h2>나머지 오답 4개 <span>계약서 서식 포함</span></h2>${[1, 2, 4, 5].map((n, i) => `<div>오답 ${n}<i style="width:${[193, 148, 193, 167][i]}px"></i>${icon("lock")}</div>`).join("")}<div>${icon("paper")} 계약서 서식 1종 ${icon("lock")}</div></section><footer class="r-purchase"><div><b>5,900P</b><small>보유 18,000P</small></div><button class="r-primary" id="r-purchase">전체 열람하기</button></footer></main>`;
@@ -262,9 +326,17 @@ export function renderReference({ live = false } = {}) {
             );
         }),
     );
-  if (page === "note-detail")
+  if (page === "note-detail") {
+    const note = demoNotes.find(({ id }) => id === params.get("id"));
+    if (note && note.id !== "demo-contract") {
+      renderNoteSummary(note, { locked: note.price_points > 0 });
+      document.querySelector(".r-purchase small").textContent = "보유 18,000P";
+    }
     document.getElementById("r-purchase").onclick = () =>
       say("시안 확인용 미리보기입니다. 실제 포인트는 차감하지 않아요.");
+  }
+  if (page === "matching" && document.querySelector(".has-result"))
+    document.querySelector(".r-user-bubble").textContent = question;
   if (page === "matching" || page === "chat") {
     const form = document.getElementById("r-compose"),
       input = document.getElementById("r-message");
@@ -280,7 +352,7 @@ export function renderReference({ live = false } = {}) {
       if (!input.value.trim()) return;
       if (page === "matching") {
         const text = input.value.trim();
-        document.getElementById("r-match-body").innerHTML = matchResult();
+        document.getElementById("r-match-body").innerHTML = matchResult(text);
         document.querySelector(".r-user-bubble").textContent = text;
         document.querySelector(".r-matching").classList.add("has-result");
         applyFinalMetrics().catch(() => {});
@@ -361,7 +433,7 @@ export function bindReferenceCalendar() {
           b.setAttribute("aria-pressed", "true");
           document.getElementById("r-reserve").href = link(
             "booking",
-            `id=${params.get("id") === "preview-lee" ? "preview-lee" : "demo-lee"}&date=${year}-${String(month + 1).padStart(2, "0")}-${b.dataset.day}`,
+            `id=${profileId()}&date=${year}-${String(month + 1).padStart(2, "0")}-${b.dataset.day}`,
           );
         }),
     );

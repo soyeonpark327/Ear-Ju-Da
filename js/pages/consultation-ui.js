@@ -45,6 +45,7 @@ export function loginRequired(id) {
   const button = document.createElement("button");
   button.type = "button";
   button.textContent = "로그인하기";
+  button.className = "outline consultation-login";
   button.onclick = goLogin;
   $(id).append(button);
 }

@@ -5,7 +5,7 @@ import {
   card,
   loginRequired,
   isParticipant,
-} from "./consultation-ui.js?v=engagement-2";
+} from "./consultation-ui.js?v=dec-final-1";
 init();
 let rows = [],
   me,
