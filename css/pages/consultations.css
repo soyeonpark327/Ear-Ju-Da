@@ -45,6 +45,10 @@
 }
 .consultation-card p {
   margin: 8px 0;
+}
+/* 사용자가 쓴 글과 AI 글만 줄바꿈을 그대로 보여준다 (HTML 소스의 들여쓰기는 무시) */
+.consultation-card .consultation-topic,
+#report-summary {
   white-space: pre-wrap;
 }
 .consultation-card a {
