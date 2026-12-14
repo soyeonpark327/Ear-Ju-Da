@@ -1,3 +1,5 @@
+import { veteranRoute } from "./veteran-navigation.js?v=1";
+
 const screens = [...document.querySelectorAll("[data-screen]")];
 const bottomItems = [...document.querySelectorAll(".v-bottom-nav [data-go]")];
 const tabIcons = bottomItems.map((button) => {
@@ -7,6 +9,12 @@ const tabIcons = bottomItems.map((button) => {
     active: image.dataset.activeSrc ?? image.getAttribute("src"),
     idle: image.dataset.idleSrc ?? image.getAttribute("src"),
   };
+});
+const app = document.querySelector(".v-app");
+const params = new URLSearchParams(location.search);
+const demo = params.get("demo") === "1";
+document.querySelectorAll("[data-veteran-history]").forEach((link) => {
+  link.href = veteranRoute("consultations.html");
 });
 const toast = document.querySelector(".v-toast");
 let toastTimer;
@@ -18,9 +26,14 @@ function showNotice(message) {
   toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 2200);
 }
 
-function showScreen(name) {
+function showScreen(name, { updateUrl = true } = {}) {
   const target = screens.find((screen) => screen.dataset.screen === name);
   if (!target) return;
+  if (updateUrl && (demo || bottomItems.some((item) => item.dataset.go === name))) {
+    const url = new URL(location.href);
+    url.searchParams.set("screen", name);
+    history.replaceState(null, "", url);
+  }
   screens.forEach((screen) => {
     const active = screen === target;
     screen.classList.toggle("is-active", active);
@@ -122,3 +135,23 @@ document.querySelectorAll("a[href='#home']").forEach((anchor) => {
     showScreen("home");
   });
 });
+
+
+const initialTab = bottomItems.find((item) => item.dataset.go === params.get("screen"));
+if (initialTab) showScreen(initialTab.dataset.go, { updateUrl: false });
+if (demo) {
+  const demoDestinations = [
+    [".v-home-head .v-icon-button", "notifications.html"],
+    [".v-income-total header button", "points.html"],
+    [".v-profile", "expert-setup.html"],
+    [".v-my-menu button:nth-child(4)", "notifications.html"],
+  ];
+  for (const [selector, page] of demoDestinations) {
+    const source = document.querySelector(selector);
+    const button = source.cloneNode(true);
+    source.replaceWith(button);
+    button.onclick = () => location.assign(veteranRoute(page));
+  }
+  app.hidden = false;
+  document.querySelector(".v-load-state").hidden = true;
+}

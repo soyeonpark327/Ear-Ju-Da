@@ -1,6 +1,7 @@
+import { inVeteranFlow, veteranRoute } from "./veteran-navigation.js?v=1";
 // The actual application uses the same screen components as the supplied design.
 // API values replace only data fields; preview data never reaches live actions.
-import { icon } from "./mobile-views.js?v=skin-1";
+import { icon, renderNoteSummary } from "./mobile-views.js?v=dec-final-1";
 const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)];
 const params = new URLSearchParams(location.search);
@@ -247,7 +248,7 @@ async function profile() {
     document.body.classList.add("r-profile-preview");
     if (params.get("calendar") === "1") {
       const { bindReferenceCalendar } = await import(
-        "./mobile-views.js?v=skin-1"
+        "./mobile-views.js?v=dec-final-1"
       );
       bindReferenceCalendar();
     }
@@ -359,7 +360,7 @@ async function profile() {
 async function booking() {
   if (["preview-lee", "demo-lee"].includes(params.get("id"))) {
     const { bindBookingSelection } = await import(
-      "./mobile-views.js?v=skin-1"
+      "./mobile-views.js?v=dec-final-1"
     );
     bindBookingSelection(() => say("예약 내용을 확인해주세요."));
     const selected = params.get("date");
@@ -518,7 +519,7 @@ async function booking() {
     }
   };
 }
-function matchCard(e, result) {
+function matchCard(e) {
   const card = document.createElement("article");
   card.className = "r-match-card";
   const person = document.createElement("div");
@@ -527,7 +528,7 @@ function matchCard(e, result) {
   const info = document.createElement("div");
   info.append(text("h2", e.name), text("small", e.headline));
   person.append(info);
-  if (e.rating != null) {
+  if (Number(e.rating) > 0) {
     const score = document.createElement("span");
     score.append(text("b", e.rating), text("small", "평점"));
     person.append(score);
@@ -693,7 +694,9 @@ async function matching() {
       section.append(text("p", concern, "r-user-bubble"));
       const reply = document.createElement("div");
       reply.className = "r-ai-reply";
-      reply.append(text("span", "✦", "r-ai-avatar"));
+      const avatar = text("span", "", "r-ai-avatar");
+      avatar.innerHTML = icon("spark");
+      reply.append(avatar);
       const content = document.createElement("div");
       content.append(
         text("small", "이어주다 Ai"),
@@ -705,7 +708,7 @@ async function matching() {
         ),
       );
       for (const e of result.matches.slice(0, 3))
-        content.append(matchCard(e, result));
+        content.append(matchCard(e));
       if (source === "keyword")
         content.append(
           text("small", "AI 연결을 완료하지 못해 글의 키워드로 찾은 결과예요."),
@@ -810,23 +813,10 @@ async function detail() {
     const { notes: previews } = await import("./demo-data.js");
     const preview = previews.find((n) => n.id === key);
     if (!preview) throw Error("오답노트를 찾을 수 없어요.");
-    if (key !== "demo-contract") {
-      $(".r-category").textContent = preview.industry;
-      $(".r-note-overview>h2").textContent = preview.title;
-      $(".r-author").replaceChildren(
-        text("div", preview.author.profiles.name),
-        text("p", preview.author.headline),
-      );
-      $(".r-note-meta").textContent = "";
-      $(".r-preview").replaceChildren(
-        text("h2", "무료 미리보기"),
-        text("p", preview.summary, "r-note-summary"),
-      );
-      $(".r-locked").replaceChildren(text("h2", "전체 오답노트"));
-    }
-    $(".r-purchase>div>b").textContent = money(preview.price_points) + "P";
-    const auth = await import("../api/auth.js");
-    const me = await auth.getMyProfile();
+    if (key !== "demo-contract") renderNoteSummary(preview);
+    const me = await import("../api/auth.js")
+      .then((auth) => auth.getMyProfile())
+      .catch(() => null);
     $(".r-purchase small").textContent = me
       ? "보유 " + money(me.points) + "P"
       : "로그인 후 확인";
@@ -839,28 +829,8 @@ async function detail() {
   const api = await import("../api/notes.js");
   const note = await api.getNote(id);
   if (!note) throw Error("오답노트를 찾을 수 없어요.");
-  $(".r-category").textContent = note.industry || "오답노트";
-  $(".r-note-overview>h2").textContent = note.title;
-  $(".r-author").replaceChildren(
-    text("div", note.author?.profiles?.name || "베테랑"),
-  );
-  $(".r-author").append(text("p", note.author?.headline || ""));
-  $(".r-note-meta").textContent = "";
-  const preview = $(".r-preview");
-  preview.replaceChildren(
-    text("h2", "무료 미리보기"),
-    text(
-      "p",
-      note.summary || "미리보기가 등록되지 않았어요.",
-      "r-note-summary",
-    ),
-  );
+  renderNoteSummary(note, { locked: true });
   const locked = $(".r-locked");
-  locked.replaceChildren(text("h2", "전체 오답노트"));
-  const lock = text("div", "구매 후 전체 내용을 확인할 수 있어요.");
-  lock.insertAdjacentHTML("beforeend", icon("lock"));
-  locked.append(lock);
-  $(".r-purchase>div>b").textContent = money(note.price_points) + "P";
   const auth = await import("../api/auth.js");
   const me = await auth.getMyProfile();
   $(".r-purchase small").textContent = me
@@ -875,31 +845,28 @@ async function detail() {
       text("h2", "전체 오답노트"),
       text("div", body, "r-owned-note"),
     );
-    button.hidden = true;
+    $(".r-purchase").hidden = true;
     return true;
   }
   if (me && (await owned())) return;
+  let purchaseCompleted = false;
   button.onclick = async () => {
     if (busy) return;
-    if (!(await requireUser())) return;
-    if (
-      !(await confirmAction(
-        `${note.title}\n${money(note.price_points)}P로 전체 열람할까요?`,
-        "포인트로 구매",
-      ))
-    )
-      return;
     busy = true;
     button.disabled = true;
     try {
-      if (!(await owned())) {
-        await api.purchaseNote(id);
-        if (!(await owned()))
-          throw Error(
-            "구매 후 본문을 확인하지 못했어요. 보관함에서 다시 확인해주세요.",
-          );
-      }
+      if (!(await requireUser()) || await owned()) return;
+      if (purchaseCompleted) throw Error("본문을 아직 불러오지 못했어요. 잠시 후 다시 시도해주세요.");
+      const price = Number(note.price_points ?? 0);
+      if (price > 0 && !(await confirmAction(
+        `${note.title}\n${money(price)}P로 전체 열람할까요?`,
+        "포인트로 구매",
+      ))) return;
+      await api.purchaseNote(id);
+      purchaseCompleted = true;
+      if (!(await owned())) throw Error("열람 권한을 받았어요. 본문을 다시 불러와 주세요.");
     } catch (error) {
+      if (purchaseCompleted) button.textContent = "본문 다시 불러오기";
       say(error.message);
     } finally {
       busy = false;
@@ -1065,7 +1032,7 @@ async function chat() {
       ? booking.expert?.profiles?.name
       : booking.youth?.name;
   $(".r-header h1").textContent = name || "상담";
-  $(".r-chat-subtitle").textContent = booking.expert?.headline || "";
+  $(".r-chat-subtitle").textContent = booking.youth_id === session.user.id ? booking.expert?.headline || "" : "청년 창업가와의 상담";
   $(".r-chat-date").textContent = new Date(
     booking.slot.start_at,
   ).toLocaleString("ko-KR", {
@@ -1093,7 +1060,7 @@ async function chat() {
   const refresh = text("button", "새로고침");
   const complete = text("button", "상담 완료");
   const report = text("a", "보고서 보기");
-  report.href = href("report", { id });
+  report.href = inVeteranFlow ? veteranRoute("report.html", { id }) : href("report", { id });
   actions.append(refresh, complete, report);
   form.before(actions);
   function allowed() {

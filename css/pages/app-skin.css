@@ -180,3 +180,83 @@ body.app-skin {
 .app-skin .review-slot {
   margin-bottom: 24px;
 }
+
+/* Login, signup and consultation headers use the same back affordance. */
+.auth-page .page-header,
+.consultation-page .page-header {
+  height: 56px;
+  padding-inline: 16px 24px;
+  gap: 6px;
+}
+.auth-page .page-header > a,
+.consultation-page .page-header > a {
+  display: grid;
+  width: 34px;
+  min-height: 44px;
+  place-items: center;
+  flex-shrink: 0;
+}
+.auth-page .page-header h1,
+.consultation-page .page-header h1 {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.25;
+}
+.auth-page .tabs button[aria-selected="true"] {
+  box-shadow: 0 1px 3px #11182718;
+}
+.auth-page .tabs button:focus-visible {
+  outline: 2px solid var(--cyan-ink);
+  outline-offset: -2px;
+}
+.consultation-page .consultation-login {
+  display: block;
+  width: fit-content;
+  margin-top: 8px;
+  padding: 0 14px;
+.veteran-subpage .page-header > a {
+  display: grid;
+  min-width: 24px;
+  min-height: 44px;
+  place-items: center;
+}
+.veteran-subpage .r-bottom-navigation a {
+  min-height: 44px;
+  color: #8a9099;
+  font-size: 13px;
+}
+.veteran-subpage .r-bottom-navigation a[aria-current="page"] {
+  color: #111827;
+}
+.veteran-subpage .r-bottom-navigation img {
+  display: block;
+  margin-bottom: 2px;
+}
+}
+
+
+/* Keep the auth header below the screen edge without drawing an OS status bar. */
+.auth-page .page-header {
+  height: auto;
+  min-height: 80px;
+  padding-top: calc(24px + env(safe-area-inset-top));
+}
+.auth-page .page-header > a {
+  width: 44px;
+  margin-left: -8px;
+}
+.consultation-page .consultation-login-state {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--panel);
+  color: #495366;
+}
+.consultation-page .consultation-login-state .consultation-login {
+  margin: 0;
+}
+.consultation-page [hidden] {
+  display: none !important;
+}

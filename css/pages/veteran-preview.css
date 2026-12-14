@@ -249,3 +249,27 @@ body{margin:0;min-height:100vh;background:#e9ebef}
 .v-screen[data-screen="chat"]{padding-bottom:0}
 @media(min-width:520px){.v-app{min-height:874px}}
 @media(max-width:380px){.v-badges b{padding-inline:8px}.v-time-options button{min-width:69px}.v-appointment b,.v-appointment strong{font-size:15px}}
+
+.v-app[hidden],
+.v-next-person[hidden] {
+  display: none;
+}
+.v-load-state {
+  max-width: 402px;
+  margin: 48px auto;
+  padding: 24px;
+}
+.v-load-state button {
+  display: block;
+  margin-top: 16px;
+}
+.v-history-link {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  margin: 12px 0;
+  border: 1px solid var(--v-line);
+  border-radius: 14px;
+  font-weight: 700;
+}

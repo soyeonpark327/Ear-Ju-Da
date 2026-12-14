@@ -1,5 +1,7 @@
+import { inVeteranFlow, veteranRoute } from "./veteran-navigation.js?v=1";
 import { demo, money, route, status, init, goLogin, notice } from "./ui.js";
 
+const screenRoute = inVeteranFlow ? veteranRoute : route;
 init();
 const $ = (id) => document.getElementById(id);
 const sampleTips = [
@@ -59,7 +61,7 @@ function renderNotes() {
     actions.className = "managed-note-actions";
     const edit = document.createElement("a");
     edit.className = "outline";
-    edit.href = route("note-editor.html", { id: note.id });
+    edit.href = screenRoute("note-editor.html", { id: note.id });
     edit.textContent = "수정";
     actions.append(edit);
     if (demo) {
@@ -195,3 +197,8 @@ async function load() {
   }
 }
 load();
+
+if (inVeteranFlow) {
+  const add = document.querySelector('a[href*="note-editor.html"]');
+  if (add) add.href = veteranRoute("note-editor.html");
+}

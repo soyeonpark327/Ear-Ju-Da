@@ -45,6 +45,7 @@ export function loginRequired(id) {
   const button = document.createElement("button");
   button.type = "button";
   button.textContent = "로그인하기";
+  button.className = "outline consultation-login";
   button.onclick = goLogin;
   $(id).append(button);
 }
@@ -55,7 +56,7 @@ export function showBookingContext(booking, me, prefix) {
     booking.topic || "등록된 상담 내용이 없어요.";
   $(prefix + "-booking-status").textContent = stateLabel(booking.status);
 }
-export function card(booking, me) {
+export function card(booking, me, link = route) {
   const article = document.createElement("article");
   article.className = "consultation-card";
   for (const [tag, text] of [
@@ -73,7 +74,7 @@ export function card(booking, me) {
   const actions = document.createElement("div");
   actions.className = "consultation-actions";
   const chat = document.createElement("a");
-  chat.href = route("chat.html", { id: booking.id });
+  chat.href = link("chat.html", { id: booking.id });
   chat.className = "outline";
   chat.textContent =
     booking.status === "confirmed" ? "채팅방 보기" : "대화 내역 보기";
@@ -84,14 +85,14 @@ export function card(booking, me) {
     new Date(booking.slot?.start_at) > new Date()
   ) {
     const manage = document.createElement("a");
-    manage.href = route("booking-manage.html", { id: booking.id });
+    manage.href = link("booking-manage.html", { id: booking.id });
     manage.className = "outline";
     manage.textContent = "일정 변경·취소";
     actions.append(manage);
   }
   if (booking.status === "completed") {
     const report = document.createElement("a");
-    report.href = route("report.html", { id: booking.id });
+    report.href = link("report.html", { id: booking.id });
     report.className = "primary";
     report.textContent = "보고서 보기";
     actions.append(report);

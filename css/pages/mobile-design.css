@@ -782,10 +782,39 @@ body.mobile-design {
 .r-page-matching:has(.has-result) .r-header {
   border-bottom-color: #cdd0da;
 }
+.r-page-matching .r-app {
+  display: grid;
+  grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr);
+  height: 100dvh;
+  min-height: 0;
+}
 .r-matching {
-  min-height: 738px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+#r-match-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+.r-matching .r-composer {
   position: relative;
-  padding-bottom: 122px;
+  inset: auto;
+  flex-shrink: 0;
+  margin-block: 10px max(12px, env(safe-area-inset-bottom));
+}
+.r-matching .r-composer input:not([type="file"]) {
+  font-size: 16px;
+}
+.r-matching .r-composer:focus-within {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+@media (max-height: 620px) {
+  .r-page-matching .r-statusbar { height: 52px; }
+  .r-matching .r-match-intro { padding-top: 24px; }
 }
 .r-match-intro {
   text-align: center;
@@ -815,13 +844,14 @@ body.mobile-design {
   margin-top: 18px;
 }
 .r-suggestions button {
+  max-width: calc(100% - 32px);
   font-size: 14px;
   line-height: 20px;
   padding: 11px 17px;
   background: var(--panel);
   border: 1px solid #d4d7e3;
   border-radius: 26px;
-  white-space: nowrap;
+  white-space: normal;
 }
 .r-composer {
   display: flex;
@@ -1221,13 +1251,13 @@ body.mobile-design {
   letter-spacing: -0.15px;
 }
 .r-answer {
+  overflow-wrap: anywhere;
   border-radius: 14px;
   background: #dff8fd;
   margin-top: 5px;
   padding: 15px 14px;
   font-size: 14px;
   line-height: 23px;
-  white-space: nowrap;
 }
 .r-answer em {
   color: #00a9d5;
@@ -1269,16 +1299,33 @@ body.mobile-design {
   color: #007d9b;
   margin-left: 0;
 }
+.r-page-note-detail .r-app,
+.r-detail {
+  display: flex;
+  flex-direction: column;
+}
+.r-page-note-detail .r-app {
+  min-height: 100dvh;
+}
+.r-detail {
+  flex: 1;
+}
 .r-purchase {
+  position: sticky;
+  z-index: 4;
+  bottom: 0;
+  margin-top: auto;
+  background: #fff;
   display: flex;
   gap: 14px;
   border-top: 1px solid #eee;
-  padding: 12px 24px 32px;
+  padding: 12px 24px max(12px, env(safe-area-inset-bottom));
   align-items: center;
 }
 .r-purchase > div {
-  width: 68px;
-  flex-shrink: 0;
+  flex: 0 0 auto;
+  min-width: 68px;
+  max-width: 42%;
   line-height: 20px;
 }
 .r-purchase b {
@@ -1291,8 +1338,11 @@ body.mobile-design {
   display: block;
 }
 .r-purchase .r-primary {
-  height: 50px;
+  flex: 1;
+  min-width: 0;
   min-height: 50px;
+  padding: 8px;
+  line-height: 1.3;
 }
 .r-page-chat .r-header {
   height: 69px;
@@ -1831,10 +1881,6 @@ body.mobile-design {
 .r-match-intro {
   padding-top: 151px;
 }
-/* Exact frame sizes from “최종”; no viewport-driven font or ratio scaling. */
-.mobile-ui.r-page-note-detail .r-app {
-  min-height: 1276px;
-}
 .mobile-ui.r-page-mypage .r-app {
   min-height: 1153px;
 }
@@ -2088,15 +2134,6 @@ body.mobile-design {
 .r-chat-status:empty {
   display: none;
 }
-.r-matching:has(.r-match-status:not(:empty)) {
-  padding-bottom: 150px;
-}
-.r-match-status {
-  position: absolute;
-  bottom: 100px;
-  left: 0;
-  right: 0;
-}
 .r-matching .r-match-thread + .r-match-thread {
   padding-top: 0;
 }
@@ -2107,24 +2144,10 @@ body.mobile-design {
 .mobile-live .r-ai-reply > div > p {
   white-space: normal;
 }
-.mobile-live .r-matching .r-composer,
 .mobile-live .r-chat .r-composer {
   position: sticky;
   bottom: 38px;
   margin-top: 30px;
-}
-.mobile-live .r-matching {
-  display: flex;
-  flex-direction: column;
-  padding-bottom: 0;
-}
-.mobile-live #r-match-body {
-  flex: 1;
-}
-.mobile-live .r-matching .r-composer {
-  flex-shrink: 0;
-  left: auto;
-  right: auto;
 }
 .mobile-live .r-note h2 {
   white-space: normal;
@@ -2256,15 +2279,6 @@ body.mobile-design {
   align-items: center;
   gap: 12px;
 }
-.r-purchase small {
-  white-space: nowrap;
-}
-
-/* Reserve actual space below the sticky input, even before the page scrolls. */
-.mobile-live .r-matching .r-composer {
-  margin-bottom: 38px;
-}
-
 /* Render the supplied logo directly from the unmodified approved artwork. */
 .r-home-header > .r-home-logo {
   left: 24px;
@@ -2363,4 +2377,89 @@ body.mobile-design {
 /* 판로(정육면체) 아이콘: 납작해 보여서 세로로 조금 늘림 */
 .r-categories a:nth-child(5) .r-icon {
   transform: scaleY(1.18);
+}
+
+/* The final layout shares a summary and purchase row across catalog notes. */
+.r-detail-summary .r-note-overview > h2 {
+  overflow-wrap: anywhere;
+}
+.r-detail-summary .r-author {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 2px;
+}
+.r-detail-summary .r-preview {
+  padding-bottom: 24px;
+}
+.r-detail-summary .r-note-summary {
+  padding: 16px 0 0;
+  overflow-wrap: anywhere;
+}
+.r-detail-summary .r-locked {
+  padding-bottom: 22px;
+}
+.r-detail-summary .r-locked > h2:only-child {
+  margin-bottom: 0;
+}
+.r-locked > .r-note-lock-notice {
+  min-height: 54px;
+  height: auto;
+  padding-block: 10px;
+  gap: 10px;
+}
+.r-note-lock-notice > .r-icon {
+  flex: none;
+}
+.r-detail .r-purchase[hidden] {
+  display: none;
+}
+.r-profile-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 24px;
+}
+.r-profile-summary > img {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 50%;
+  background: var(--panel);
+}
+.r-profile-summary > div {
+  min-width: 0;
+}
+.r-profile-summary h2 {
+  font-size: 17px;
+}
+.r-profile-summary p {
+  color: var(--muted);
+}
+.r-match-thread .r-user-bubble {
+  width: fit-content;
+  max-width: min(100%, 265px);
+  overflow-wrap: anywhere;
+}
+.r-match-thread .r-ai-reply > div > p {
+  width: fit-content;
+  max-width: 100%;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.r-ai-avatar > .r-icon {
+  width: 18px;
+  height: 18px;
+}
+.r-match-person h2,
+.r-match-person small,
+.r-match-card > p {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.r-match-actions a {
+  min-width: 0;
+  padding-inline: 4px;
+  white-space: normal;
+  align-content: center;
 }
