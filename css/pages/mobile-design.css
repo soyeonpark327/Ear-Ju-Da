@@ -2364,3 +2364,80 @@ body.mobile-design {
 .r-categories a:nth-child(5) .r-icon {
   transform: scaleY(1.18);
 }
+
+/* The final layout shares a summary and purchase row across catalog notes. */
+.r-detail-summary .r-note-overview > h2 {
+  overflow-wrap: anywhere;
+}
+.r-detail-summary .r-author {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 2px;
+}
+.r-detail-summary .r-preview {
+  padding-bottom: 24px;
+}
+.r-detail-summary .r-note-summary {
+  padding: 16px 0 0;
+  overflow-wrap: anywhere;
+}
+.r-detail-summary .r-locked {
+  padding-bottom: 22px;
+}
+.r-detail-summary .r-locked > h2:only-child {
+  margin-bottom: 0;
+}
+.r-locked > .r-note-lock-notice {
+  min-height: 54px;
+  height: auto;
+  padding-block: 10px;
+  gap: 10px;
+}
+.r-note-lock-notice > .r-icon {
+  flex: none;
+}
+.r-detail .r-purchase[hidden] {
+  display: none;
+}
+.r-profile-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 24px;
+}
+.r-profile-summary > img {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 50%;
+  background: var(--panel);
+}
+.r-profile-summary > div {
+  min-width: 0;
+}
+.r-profile-summary h2 {
+  font-size: 17px;
+}
+.r-profile-summary p {
+  color: var(--muted);
+}
+.r-match-thread .r-user-bubble {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.r-ai-avatar > .r-icon {
+  width: 18px;
+  height: 18px;
+}
+.r-match-person h2,
+.r-match-person small,
+.r-match-card > p {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.r-match-actions a {
+  min-width: 0;
+  padding-inline: 4px;
+  white-space: normal;
+  align-content: center;
+}

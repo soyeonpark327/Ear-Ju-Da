@@ -180,3 +180,38 @@ body.app-skin {
 .app-skin .review-slot {
   margin-bottom: 24px;
 }
+
+/* Login, signup and consultation headers use the same back affordance. */
+.auth-page .page-header,
+.consultation-page .page-header {
+  height: 56px;
+  padding-inline: 16px 24px;
+  gap: 6px;
+}
+.auth-page .page-header > a,
+.consultation-page .page-header > a {
+  display: grid;
+  width: 34px;
+  min-height: 44px;
+  place-items: center;
+  flex-shrink: 0;
+}
+.auth-page .page-header h1,
+.consultation-page .page-header h1 {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.25;
+}
+.auth-page .tabs button[aria-selected="true"] {
+  box-shadow: 0 1px 3px #11182718;
+}
+.auth-page .tabs button:focus-visible {
+  outline: 2px solid var(--cyan-ink);
+  outline-offset: -2px;
+}
+.consultation-page .consultation-login {
+  display: block;
+  width: fit-content;
+  margin-top: 8px;
+  padding: 0 14px;
+}
