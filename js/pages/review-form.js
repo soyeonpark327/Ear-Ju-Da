@@ -1,4 +1,4 @@
-import { demo, status } from "./ui.js?v=engagement-2";
+import { demo, status } from "./ui.js";
 export async function reviewApi() {
   return demo ? import("./engagement-demo.js") : import("../api/bookings.js");
 }
@@ -42,7 +42,7 @@ export async function mountReview(host, booking, me) {
       if (own) {
         const title = document.createElement("h3");
         title.textContent = "내가 쓴 후기";
-        host.append(title, reviewCard(own));
+        host.append(title, reviewCard({ ...own, youth: { name: "나" } }));
         return;
       }
       const button = document.createElement("button");

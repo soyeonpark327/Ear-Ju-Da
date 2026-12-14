@@ -1,5 +1,12 @@
 // 찜 · 신고 · 차단 버튼. <div id="social-actions" data-type="expert|note|chat"></div>가 있는 화면에 붙인다 (?id= 사용)
-import { demo, notice, goLogin } from "./ui.js";
+// ui.js는 큰 글씨 설정까지 함께 적용하므로 새 디자인 화면에서는 부르지 않는다
+const demo = new URLSearchParams(location.search).get("demo") === "1";
+const goLogin = () => (location.href = `login.html?next=${encodeURIComponent(location.pathname + location.search)}`);
+function notice(title, body) {
+  document.querySelector("#r-notice h2, #notice-title").textContent = title;
+  document.querySelector("#r-notice-text, #notice-body").textContent = body;
+  document.querySelector("#r-notice, #notice").showModal();
+}
 
 const box = document.getElementById("social-actions");
 const type = box?.dataset.type;
@@ -7,7 +14,7 @@ const id = new URLSearchParams(location.search).get("id");
 const REASONS = { expert: ["허위 경력", "부적절한 언행", "외부 거래 유도"], note: ["내용이 소개와 다름", "베낀 내용", "부적절한 내용"], chat: ["욕설·비하", "외부 거래 유도", "상담에 오지 않음"] };
 
 const css = `#social-actions{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
-#social-actions button{min-height:40px;padding:0 14px;border:1.5px solid var(--line,#dfe0e7);border-radius:20px;background:#fff;font-size:14px;font-weight:600;color:inherit}
+#social-actions button{min-height:40px !important;padding:0 14px;border:1.5px solid var(--line,#dfe0e7);border-radius:20px;background:#fff;font-size:14px;font-weight:600;color:inherit}
 #social-actions button[aria-pressed=true]{border-color:#e0457b;color:#c2185b}
 #social-report textarea{width:100%;min-height:90px;margin:8px 0;padding:10px;border:1.5px solid var(--line,#dfe0e7);border-radius:12px;font:inherit}
 #social-report .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}#social-report .chips button{min-height:34px;padding:0 10px;border:1px solid var(--line,#dfe0e7);border-radius:16px;font-size:12px}

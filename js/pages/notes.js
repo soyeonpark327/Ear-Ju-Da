@@ -1,4 +1,4 @@
-import { demo, money, escape, route, status, init } from "./ui.js?v=engagement-2";
+import { demo, money, escape, route, status, init } from "./ui.js";
 init();
 const filters = [
   "전체",

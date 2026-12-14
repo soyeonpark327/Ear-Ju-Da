@@ -1,4 +1,4 @@
-import { inVeteranFlow, veteranRoute } from "./veteran-navigation.js?v=1";
+import { inVeteranFlow, veteranRoute } from "./veteran-navigation.js";
 import { demo, money, status, init, goLogin, route } from "./ui.js";
 const screenRoute = inVeteranFlow ? veteranRoute : route;
 init();
@@ -110,6 +110,12 @@ $("points-confirm-ok").onclick = async () => {
   }
 };
 
+// 마이페이지의 "포인트 충전"과 "이용 내역"은 같은 화면의 다른 위치로 간다
+function jump() {
+  const target = location.hash && document.getElementById(location.hash.slice(1));
+  if (target) target.scrollIntoView({ block: "start" });
+}
+
 async function load() {
   status("points-status", "포인트를 불러오고 있어요.");
   if (demo) {
@@ -118,6 +124,7 @@ async function load() {
     renderHistory(DEMO.history);
     $("points-content").hidden = false;
     status("points-status", "");
+    jump();
     return;
   }
   try {
@@ -133,6 +140,7 @@ async function load() {
     renderHistory(await api.getPointHistory());
     $("points-content").hidden = false;
     status("points-status", "");
+    jump();
   } catch (e) {
     status("points-status", e.message || "포인트를 불러오지 못했어요.", load);
   }

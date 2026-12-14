@@ -87,6 +87,12 @@ ES Modules를 쓰기 때문에 HTML 파일을 더블클릭해서 열면 동작�
 
 상담 가능 시간은 seed를 실행한 날 기준 **내일부터 7일간**만 있습니다. 시간이 지나면 SQL Editor에서 `seed.sql`을 다시 실행하세요. 기존 데모 데이터(`@example.com` 계정)를 지우고 새로 만듭니다.
 
+## 첫 화면과 이용 모드
+
+- 주소(`/`)로 들어오면 `pages/start.html`에서 **신입(청년 창업가) / 경력자(베테랑)** 를 고르고, 고른 모드의 로그인·회원가입 화면(`login.html?mode=youth|veteran`)으로 갑니다.
+- 로그인 뒤 화면은 고른 모드가 아니라 **계정의 역할**(`profiles.role`)로 정해집니다. 신입은 `home.html`, 경력자는 `veteran-preview.html`(베테랑 앱)로 갑니다.
+- 경력자는 가입 → 프로필·경력 증명서 등록(`expert-setup.html`) → 관리자 승인(`admin.html`) 순서로 목록에 노출됩니다.
+
 ## 브랜치 전략
 
 ```

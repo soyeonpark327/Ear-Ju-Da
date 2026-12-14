@@ -1,4 +1,4 @@
-import { inVeteranFlow, veteranRoute } from "./veteran-navigation.js?v=1";
+import { inVeteranFlow, veteranRoute } from "./veteran-navigation.js";
 import { demo, money, route, status, init, goLogin, notice } from "./ui.js";
 
 const screenRoute = inVeteranFlow ? veteranRoute : route;

@@ -1,4 +1,4 @@
-import { demo, init, route, notice, avatar, money } from "./ui.js?v=engagement-2";
+import { demo, init, route, notice, avatar, money } from "./ui.js";
 
 // AI 매칭 결과를 결과 화면(expert-booking)에 넘길 때 쓰는 저장 키
 const AI_KEY = "ear-ju-da:ai-match";
@@ -208,7 +208,7 @@ document.getElementById("matching-form").onsubmit = async (e) => {
     statusEl.textContent =
       "AI가 딱 맞는 베테랑을 찾고 있어요. 보통 2~4초 정도 걸려요…";
     try {
-      const { aiMatch, AI_MATCH_KEY } = await import("../api/ai.js?v=photo-1");
+      const { aiMatch, AI_MATCH_KEY } = await import("../api/ai.js");
       const result = await aiMatch(text, { ...selectedFilters }, attachment ? [attachment] : []);
       if (result.filtered_count === 0) {
         statusEl.textContent =

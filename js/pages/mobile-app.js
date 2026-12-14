@@ -1,7 +1,7 @@
-import { inVeteranFlow, veteranRoute } from "./veteran-navigation.js?v=1";
+import { inVeteranFlow, veteranRoute } from "./veteran-navigation.js";
 // The actual application uses the same screen components as the supplied design.
 // API values replace only data fields; preview data never reaches live actions.
-import { icon, renderNoteSummary } from "./mobile-views.js?v=dec-final-1";
+import { icon, renderNoteSummary } from "./mobile-views.js";
 const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)];
 const params = new URLSearchParams(location.search);
@@ -78,16 +78,18 @@ function expertPortrait(e) {
     "정광일 노무사": "jung",
     정광일: "jung",
   }[e.name];
+  // 데모 인물용 AI 예시 사진. 실제 회원은 올린 사진이 없으면 사람 아이콘으로 보인다
+  const example = { 최동수: "senior-v1", 정성호: "man-v1" }[e.name];
+  const file = supplied
+    ? `expert-${supplied}.png?v=portraits-1`
+    : example && `ai-portraits/${example}.jpg`;
   return (
     e.avatar_url ||
-    (supplied
-      ? new URL(
-          `../assets/home/expert-${supplied}.png?v=portraits-1`,
-          location.href,
-        ).href
-      : null)
+    (file ? new URL(`../assets/home/${file}`, location.href).href : null)
   );
 }
+const PERSON =
+  '<svg class="r-portrait-empty" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2" fill="currentColor"/><path d="M4 21a8 7 0 0 1 16 0Z" fill="currentColor"/></svg>';
 function image(url, cls = "") {
   const host = document.createElement("span");
   host.className = cls || "r-avatar";
@@ -97,7 +99,7 @@ function image(url, cls = "") {
     if (
       u.protocol === "https:" ||
       (u.origin === location.origin &&
-        u.pathname.includes("/assets/home/expert-"))
+        u.pathname.includes("/assets/home/"))
     )
       safe = u.href;
   } catch {}
@@ -106,10 +108,10 @@ function image(url, cls = "") {
     img.src = safe;
     img.alt = "";
     img.onerror = () => {
-      host.replaceChildren(text("span", "●", "r-portrait-empty"));
+      host.innerHTML = PERSON;
     };
     host.append(img);
-  } else host.append(text("span", "●", "r-portrait-empty"));
+  } else host.innerHTML = PERSON;
   return host;
 }
 function changeImage(target, url) {
@@ -141,6 +143,28 @@ async function requireUser() {
   }
   return { auth, user };
 }
+// 베테랑 계정이 신입용 홈·마이를 열면 베테랑 앱의 같은 화면으로 보낸다
+async function sendVeteranHome(screen) {
+  const me = await import("../api/auth.js")
+    .then((auth) => auth.getMyProfile())
+    .catch(() => null);
+  if (me?.role !== "veteran") return me;
+  location.replace(`veteran-preview.html?screen=${screen}`);
+  return new Promise(() => {});
+}
+// 선택 없이 열린 화면은 고를 수 있는 목록으로 보낸다
+function chooseFirst(target) {
+  location.replace(href(target));
+  return new Promise(() => {});
+}
+// 찜·신고·차단 버튼
+async function mountSocial(type, before) {
+  const box = document.createElement("div");
+  box.id = "social-actions";
+  box.dataset.type = type;
+  before(box);
+  await import("./social-actions.js").catch(() => box.remove());
+}
 function expertCard(e, reason = null) {
   const a = document.createElement("a");
   a.className = "r-expert";
@@ -170,7 +194,10 @@ function expertCard(e, reason = null) {
   a.append(info);
   const score = document.createElement("div");
   score.className = "r-score";
-  score.append(text("strong", e.rating ?? "—"), text("small", "평점"));
+  // 후기가 없는 베테랑은 0점 대신 "신규"
+  if (Number(e.rating) > 0)
+    score.append(text("strong", e.rating), text("small", "평점"));
+  else score.append(text("strong", "신규"));
   a.append(score);
   return a;
 }
@@ -189,8 +216,30 @@ function remember(e) {
   } catch {}
 }
 async function home() {
-  // The approved home is editorial content: never replace its copy or portraits
-  // with the database ranking, ratings or browsing history.
+  const me = await sendVeteranHome("home");
+  if (me)
+    import("../api/notifications.js")
+      .then((api) => api.getUnreadCount())
+      .then((n) => {
+        const bell = $('.r-home-header a[aria-label="알림"]');
+        bell.classList.toggle("has-unread", n > 0);
+        if (n > 0) bell.setAttribute("aria-label", `알림, 안 읽은 알림 ${n}개`);
+      })
+      .catch(() => {});
+  // 내가 둘러본 베테랑: 이 기기에서 실제로 열어 본 프로필만 보여준다
+  const recent = $(".r-recent");
+  let seen = [];
+  try {
+    seen = JSON.parse(localStorage.getItem("earjuda-recent") || "[]").filter((x) => x?.id && x?.name);
+  } catch {}
+  recent.hidden = !seen.length;
+  recent.querySelector("div").replaceChildren(
+    ...seen.map((x) => {
+      const a = text("a", x.name);
+      a.href = href("expert-booking", { id: x.id });
+      return a;
+    }),
+  );
   $('.r-search input[name="demo"]')?.remove();
   $(".r-search").onsubmit = (event) => {
     event.preventDefault();
@@ -223,7 +272,7 @@ async function home() {
 async function loadExpert() {
   const api = await import("../api/experts.js");
   const id = params.get("id");
-  if (!id) throw Error("베테랑을 먼저 선택해주세요.");
+  if (!id) return chooseFirst("experts");
   const e = await api.getExpert(id);
   if (!e) throw Error("선택한 베테랑을 찾을 수 없어요.");
   return { api, e, id };
@@ -248,7 +297,7 @@ async function profile() {
     document.body.classList.add("r-profile-preview");
     if (params.get("calendar") === "1") {
       const { bindReferenceCalendar } = await import(
-        "./mobile-views.js?v=dec-final-1"
+        "./mobile-views.js"
       );
       bindReferenceCalendar();
     }
@@ -260,6 +309,7 @@ async function profile() {
 
   const { api, e, id } = await loadExpert();
   fillProfile(e);
+  remember(e);
   const results = await Promise.allSettled([api.getTips(id), api.getSlots(id)]);
   const tips = results[0].status === "fulfilled" ? results[0].value : [];
   const content = $(".r-tip");
@@ -293,7 +343,10 @@ async function profile() {
       id,
       calendar: 1,
     });
-    actions.querySelectorAll("a")[1].href = href("reviews", { expert: id });
+    const reviews = actions.querySelectorAll("a")[1];
+    reviews.href = href("reviews", { expert: id });
+    reviews.lastChild.textContent = ` 후기 ${e.review_count || 0}개`;
+    await profileDetail(e, id, actions);
   }
   if (!$("#r-calendar")) return;
   const slots = (
@@ -309,6 +362,15 @@ async function profile() {
   }
   const available = new Set(slots.map((s) => dateKey(s.start_at)));
   const reserve = $("#r-reserve");
+  $(".r-calendar-section .r-weekdays").before(
+    text(
+      "p",
+      slots.length
+        ? "파란 점이 있는 날짜만 예약할 수 있어요."
+        : "지금은 이 베테랑이 열어 둔 시간이 없어요.",
+      "r-calendar-hint",
+    ),
+  );
   function draw() {
     const year = month.getFullYear(),
       m = month.getMonth();
@@ -357,10 +419,74 @@ async function profile() {
     draw();
   };
 }
+// 프로필 아래쪽: 가격·상담 기록, 경력 소개, 이 베테랑의 오답노트, 찜·신고·차단
+async function profileDetail(e, id, after) {
+  const more = document.createElement("section");
+  more.className = "r-profile-more";
+  const facts = document.createElement("dl");
+  for (const [k, v] of [
+    ["상담 1회", money(e.price_points) + "P"],
+    ["평점", Number(e.rating) > 0 ? `★ ${e.rating}` : "신규"],
+    ["완료 상담", `${e.completed_count || 0}회`],
+  ]) {
+    const item = document.createElement("div");
+    item.append(text("dt", k), text("dd", v));
+    facts.append(item);
+  }
+  more.append(facts);
+  if (e.career_summary)
+    more.append(text("h2", "경력 소개"), text("p", e.career_summary, "r-career-text"));
+  try {
+    const all = await (await import("../api/notes.js")).getNotes();
+    const mine = all.filter((n) => n.author_id === id);
+    if (mine.length) more.append(text("h2", "이 베테랑의 오답노트"), ...mine.slice(0, 3).map(noteCard));
+  } catch {
+    /* 노트를 못 불러와도 프로필은 보여준다 */
+  }
+  after.after(more);
+  await mountSocial("expert", (box) => more.append(box));
+}
+// 베테랑 찾기: 승인된 베테랑 전체 + 검색
+async function experts() {
+  const api = await import("../api/experts.js");
+  const input = $("#r-expert-keyword"),
+    box = $("#r-experts"),
+    count = $("#r-expert-count");
+  let turn = 0,
+    timer;
+  async function search() {
+    const mine = ++turn;
+    const keyword = input.value.trim();
+    count.textContent = "찾고 있어요…";
+    try {
+      const rows = await api.getExperts({ keyword });
+      if (mine !== turn) return;
+      box.replaceChildren(...rows.map((e) => expertCard(e)));
+      count.textContent = rows.length
+        ? `베테랑 ${rows.length}명`
+        : "찾는 베테랑이 없어요. 다른 단어로 찾거나 AI 매칭에 고민을 적어 보세요.";
+    } catch (error) {
+      if (mine !== turn) return;
+      errorPanel(box, error.message || "베테랑을 불러오지 못했어요.", search);
+      count.textContent = "";
+    }
+  }
+  input.value = params.get("keyword") || "";
+  input.oninput = () => {
+    clearTimeout(timer);
+    timer = setTimeout(search, 300);
+  };
+  $(".r-expert-search").onsubmit = (event) => {
+    event.preventDefault();
+    clearTimeout(timer);
+    search();
+  };
+  await search();
+}
 async function booking() {
   if (["preview-lee", "demo-lee"].includes(params.get("id"))) {
     const { bindBookingSelection } = await import(
-      "./mobile-views.js?v=dec-final-1"
+      "./mobile-views.js"
     );
     bindBookingSelection(() => say("예약 내용을 확인해주세요."));
     const selected = params.get("date");
@@ -403,46 +529,41 @@ async function booking() {
     busy = false;
   if (!upcoming.some((s) => dateKey(s.start_at) === selectedDate))
     selectedDate = upcoming.length ? dateKey(upcoming[0].start_at) : "";
-  const availableDates = new Set(upcoming.map((s) => dateKey(s.start_at)));
-  const baseDate = new Date(
-    (selectedDate || dateKey(new Date())) + "T12:00:00+09:00",
-  );
-  const days = [
-    ...new Set([
-      ...Array.from({ length: 5 }, (_, i) =>
-        dateKey(new Date(baseDate.getTime() + i * 86400000)),
-      ),
-      ...availableDates,
-    ]),
-  ].sort();
-  slot = upcoming.find((s) => dateKey(s.start_at) === selectedDate) || null;
+  // 베테랑이 시간을 열어 둔 날짜만 보여준다 (눌러도 반응 없는 날짜가 없게)
+  const openDays = () =>
+    [...new Set(upcoming.map((s) => dateKey(s.start_at)))].sort();
   const button = $("#r-book-submit");
   const balance = $(".r-booking-footer>p");
   balance.textContent = user
     ? "보유 포인트 " + money(user.points) + "P"
     : "로그인 후 보유 포인트를 확인할 수 있어요.";
-  const call = $('[data-mode="call"]'),
-    chat = $('[data-mode="chat"]');
-  call.classList.remove("selected");
-  call.setAttribute("aria-pressed", "false");
-  call.onclick = () =>
-    say("통화 상담은 아직 지원되지 않아요. 채팅 상담을 선택해주세요.");
+  // 실제 상담은 채팅만 있으므로 시안의 통화 선택지는 빼고 보여준다
+  $('[data-mode="call"]').remove();
+  const chat = $('[data-mode="chat"]');
+  const topic = $("#r-topic");
+  topic.value = (sessionStorage.getItem("earjuda-concern") || "").slice(0, 300);
   chat.classList.add("selected");
   chat.setAttribute("aria-pressed", "true");
   chat.querySelector("strong").textContent = money(e.price_points) + "P";
   chat.onclick = () => {};
   function update() {
+    if (slot) {
+      const minutes = Math.round((new Date(slot.end_at) - new Date(slot.start_at)) / 60000);
+      chat.querySelector("b").textContent = `${minutes % 60 ? minutes + "분" : minutes / 60 + "시간"} 1:1 채팅 상담`;
+    }
+    topic.disabled = busy;
     button.disabled = busy || !slot;
     button.textContent = busy
       ? "예약 중…"
       : slot
         ? `${week(selectedDate)} ${clock(slot.start_at)}으로 예약하기`
-        : "날짜와 시간을 선택해주세요";
+        : "시간을 선택해주세요";
   }
   function draw() {
     const strip = $(".r-date-strip");
+    const scrolled = strip.scrollLeft;
     strip.replaceChildren();
-    for (const d of days) {
+    for (const d of openDays()) {
       const b = document.createElement("button");
       b.append(
         text("span", week(d).slice(0, 1)),
@@ -450,16 +571,17 @@ async function booking() {
       );
       b.classList.toggle("selected", d === selectedDate);
       b.setAttribute("aria-pressed", String(d === selectedDate));
-      b.disabled = busy || !availableDates.has(d);
+      b.disabled = busy;
       b.onclick = () => {
         selectedDate = d;
-        slot = upcoming.find((s) => dateKey(s.start_at) === d) || null;
+        slot = null; // 시간은 직접 고른다 (모르는 사이에 다른 시간을 예약하지 않게)
         draw();
       };
       strip.append(b);
     }
+    strip.scrollLeft = scrolled;
     $("#r-day-heading").textContent = selectedDate
-      ? week(selectedDate)
+      ? `${Number(selectedDate.slice(5, 7))}월 ${Number(selectedDate.slice(8))}일 ${week(selectedDate)}`
       : "예약 가능한 시간이 없어요.";
     const times = $(".r-times");
     times.replaceChildren();
@@ -478,11 +600,26 @@ async function booking() {
     update();
   }
   draw();
+  $(".r-date-strip .selected")?.scrollIntoView({ block: "nearest", inline: "center" });
   const policy = $(".r-policies p:last-child>span:last-child");
   policy.textContent =
-    "취소·환불 가능 여부는 상담 시작 시각과 서비스 정책에 따라 결정됩니다.";
+    "상담 시작 전에 취소하면 전액 환불돼요. 예약하고 오지 않으면 환불되지 않아요.";
+  if (!upcoming.length) {
+    const other = text("a", "다른 베테랑 찾기", "r-primary");
+    other.href = href("experts");
+    button.replaceWith(other);
+  }
   button.onclick = async () => {
     if (busy || !slot) return;
+    const about = topic.value.trim();
+    if (!about) {
+      topic.focus();
+      topic.scrollIntoView({ block: "center", behavior: "smooth" });
+      return say("상담받고 싶은 내용을 적어 주세요. 베테랑이 미리 읽고 준비해요.");
+    }
+    try {
+      sessionStorage.setItem("earjuda-concern", about); // 로그인하고 돌아와도 유지
+    } catch {}
     const who = await requireUser();
     if (!who) return;
     const chosen = slot;
@@ -496,15 +633,20 @@ async function booking() {
     busy = true;
     draw();
     try {
-      const api = await import("../api/bookings.js");
-      const bookingId = await api.createBooking(
-        chosen.id,
-        sessionStorage.getItem("earjuda-concern") || "상담을 요청합니다.",
-      );
+      const { createBooking } = await import("../api/bookings.js");
+      const bookingId = await createBooking(chosen.id, about);
+      try {
+        sessionStorage.removeItem("earjuda-concern");
+      } catch {}
       location.href = href("chat", { id: bookingId });
     } catch (error) {
-      say(error.message);
+      say(
+        /이미 예약된/.test(error.message)
+          ? "방금 다른 분이 먼저 예약한 시간이에요. 포인트는 빠지지 않았어요. 다른 시간을 골라 주세요."
+          : error.message,
+      );
       try {
+        // 바깥의 api(베테랑)로 다시 조회한다. 이 안에서 api를 다시 선언하면 안 된다
         const fresh = await api.getSlots(id);
         upcoming.splice(
           0,
@@ -513,6 +655,7 @@ async function booking() {
         );
       } catch {}
       slot = null;
+      if (!openDays().includes(selectedDate)) selectedDate = openDays()[0] || "";
     } finally {
       busy = false;
       draw();
@@ -662,7 +805,7 @@ async function matching() {
       let result,
         source = "ai";
       try {
-        const api = await import("../api/ai.js?v=photo-1");
+        const api = await import("../api/ai.js");
         result = await api.aiMatch(concern, {}, photo ? [photo] : []);
       } catch (error) {
         if (photo)
@@ -709,6 +852,23 @@ async function matching() {
       );
       for (const e of result.matches.slice(0, 3))
         content.append(matchCard(e));
+      // AI가 함께 추천한 오답노트와 상담 질문
+      if (result.notes?.length) {
+        content.append(text("h3", "먼저 읽어 보세요", "r-match-sub"));
+        for (const n of result.notes) {
+          const a = document.createElement("a");
+          a.className = "r-match-note";
+          a.href = href("note-detail", { id: n.note_id });
+          a.append(text("b", n.title), text("small", `${n.author_name || "베테랑"} · ${money(n.price_points)}P`));
+          content.append(a);
+        }
+      }
+      if (result.questions?.length) {
+        const list = document.createElement("ol");
+        list.className = "r-match-questions";
+        list.append(...result.questions.map((q) => text("li", q)));
+        content.append(text("h3", "상담 때 이렇게 물어보세요", "r-match-sub"), list);
+      }
       if (source === "keyword")
         content.append(
           text("small", "AI 연결을 완료하지 못해 글의 키워드로 찾은 결과예요."),
@@ -763,50 +923,68 @@ function noteCard(n) {
   a.append(head, footer);
   return a;
 }
+// 홈의 분야 아이콘과 노트를 잇는 말. 제목·소개·키워드·업종 중 하나라도 들어 있으면 그 분야로 본다
+const CATEGORY_WORDS = {
+  계약: ["계약", "납품", "단가"],
+  노무: ["노무", "근로", "채용", "인사", "직원"],
+  세무: ["세무", "세금", "부가세", "신고", "가산세"],
+  자금: ["자금", "지원금", "지원사업", "정산", "투자", "대출"],
+  판로: ["판로", "입점", "유통", "수출", "바이어"],
+  마케팅: ["마케팅", "광고", "홍보", "브랜드"],
+  인허가: ["인허가", "허가", "인증", "신고 절차"],
+  해외진출: ["해외", "수출", "무역", "바이어"],
+  데이터: ["데이터", "개인정보", "보안"],
+  지식재산: ["지식재산", "특허", "상표", "저작권"],
+};
 async function notes() {
-  // These three public editorial previews are supplied in the approved design.
-  // Their identifiers are kept separate from database notes and purchases.
-  const cards = $$(".r-note");
-  let published = [];
+  const list = $(".r-note-list"),
+    bar = $(".r-note-filters");
   const api = await import("../api/notes.js");
-  try {
-    published = await api.getNotes();
-  } catch {
-    /* Public previews remain available offline. */
-  }
-  const publishedCards = published.map(noteCard);
-  $(".r-note-list").append(...publishedCards);
-  const categories = ["계약", "자금", "판로"];
-  cards.forEach((card, i) => {
-    const url = new URL(card.href);
-    url.searchParams.set(
-      "id",
-      ["preview-contract", "preview-funding", "preview-export"][i],
-    );
-    card.href = url.href;
-  });
-  const initial = params.get("category");
+  const published = await api.getNotes();
+  const searchable = published.map((n) =>
+    [n.title, n.summary, n.industry, ...(n.keywords || [])].join(" "),
+  );
+  const cards = published.map(noteCard);
+  const empty = text("div", "", "r-app-message");
+  empty.append(text("p", "이 분야의 오답노트가 아직 없어요."));
+  const ask = text("a", "AI 매칭으로 베테랑 찾기", "r-primary");
+  empty.append(ask);
+  list.replaceChildren(...cards, empty);
+  const names = ["전체", "계약", "노무", "세무", "자금", "판로"];
+  const wanted = params.get("category");
+  if (wanted && !names.includes(wanted)) names.push(wanted);
   function filter(category) {
-    publishedCards.forEach((card, i) => {
-      card.hidden =
-        (category === "계약" || published[i].industry !== category) &&
-        !(published[i].keywords || []).includes(category);
-    });
+    const words = CATEGORY_WORDS[category] || [category];
+    let shown = 0;
     cards.forEach((card, i) => {
-      card.hidden = category !== "계약" && categories[i] !== category;
+      const match =
+        category === "전체" || words.some((w) => searchable[i].includes(w));
+      card.hidden = !match;
+      shown += match;
     });
-    $$(".r-note-filters button").forEach((b) =>
+    empty.hidden = shown > 0;
+    ask.href = href("matching", { keyword: category === "전체" ? null : `${category} 관련 고민이 있어요.` });
+    bar.querySelectorAll("button").forEach((b) =>
       b.setAttribute("aria-pressed", String(b.textContent === category)),
     );
+    const url = new URL(location.href);
+    if (category === "전체") url.searchParams.delete("category");
+    else url.searchParams.set("category", category);
+    history.replaceState(null, "", url);
   }
-  $$(".r-note-filters button").forEach(
-    (b) => (b.onclick = () => filter(b.textContent)),
+  bar.replaceChildren(
+    ...names.map((name) => {
+      const b = text("button", name);
+      b.type = "button";
+      b.onclick = () => filter(name);
+      return b;
+    }),
   );
-  filter(initial || "계약");
+  filter(wanted || "전체");
 }
 async function detail() {
   const id = params.get("id");
-  if (!id) throw Error("오답노트를 목록에서 선택해주세요.");
+  if (!id) return chooseFirst("notes");
   if (id.startsWith("preview-")) {
     document.body.classList.add("r-editorial-preview");
     const key = id.replace("preview-", "demo-");
@@ -831,6 +1009,15 @@ async function detail() {
   if (!note) throw Error("오답노트를 찾을 수 없어요.");
   renderNoteSummary(note, { locked: true });
   const locked = $(".r-locked");
+  // 작성자를 누르면 그 베테랑 프로필로
+  const author = $(".r-author");
+  if (note.author_id) {
+    const a = document.createElement("a");
+    a.href = href("expert-booking", { id: note.author_id });
+    a.append(...author.childNodes);
+    author.append(a);
+  }
+  await mountSocial("note", (box) => locked.after(box));
   const auth = await import("../api/auth.js");
   const me = await auth.getMyProfile();
   $(".r-purchase small").textContent = me
@@ -875,6 +1062,7 @@ async function detail() {
   };
 }
 async function mypage() {
+  await sendVeteranHome("mypage");
   const session = await requireUser();
   if (!session) return;
   const me = await session.auth.getMyProfile();
@@ -884,7 +1072,7 @@ async function mypage() {
     .querySelector("h2")
     .replaceChildren(
       text("span", me.name),
-      text("small", me.role === "veteran" ? "베테랑" : "스타터"),
+      text("small", me.role === "veteran" ? "베테랑" : "신입"),
     );
   who.querySelector("p").textContent =
     me.role === "veteran" ? "베테랑 프로필 관리" : "내 프로필 관리";
@@ -987,34 +1175,20 @@ async function mypage() {
       ),
     );
   who.onclick = () => {
-    location.href = href("account-settings");
+    location.href = href("account-settings", { edit: "name" });
   };
-  const menu = $(".r-my-menu");
-  const settingsLink = menu.querySelectorAll("a")[1];
-  settingsLink.href = href("account-settings");
   $('[data-action="support"]').onclick = () =>
     say("서비스 문의는 프로젝트 운영자에게 알려주세요.");
   $('[data-action="logout"]').onclick = async () => {
     if (await confirmAction("로그아웃할까요?", "로그아웃")) {
       await session.auth.signOut();
-      location.href = href("home");
+      location.href = href("start");
     }
   };
-  if (me.role === "veteran") {
-    for (const [label, p] of [
-      ["베테랑 대시보드", "expert-dashboard"],
-      ["일정 관리", "expert-schedule"],
-      ["오답노트 관리", "my-notes"],
-    ]) {
-      const a = text("a", label);
-      a.href = href(p);
-      menu.prepend(a);
-    }
-  }
 }
 async function chat() {
   const id = params.get("id");
-  if (!id) throw Error("내 상담에서 상담방을 선택해주세요.");
+  if (!id) return chooseFirst("consultations");
   const session = await requireUser();
   if (!session) return;
   const [bookingsApi, api] = await Promise.all([
@@ -1032,6 +1206,7 @@ async function chat() {
       ? booking.expert?.profiles?.name
       : booking.youth?.name;
   $(".r-header h1").textContent = name || "상담";
+  if (!inVeteranFlow) $(".r-header > a").href = href("consultations");
   $(".r-chat-subtitle").textContent = booking.youth_id === session.user.id ? booking.expert?.headline || "" : "청년 창업가와의 상담";
   $(".r-chat-date").textContent = new Date(
     booking.slot.start_at,
@@ -1077,12 +1252,17 @@ async function chat() {
       0,
       Math.floor((new Date(booking.slot.end_at) - Date.now()) / 1000),
     );
+    const before = Date.now() < new Date(booking.slot.start_at);
+    const state = { completed: "완료", cancelled: "취소", no_show: "불참" }[booking.status];
     $(".r-time-left b").textContent =
-      booking.status === "completed"
-        ? "종료"
-        : `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+      state ??
+      (before
+        ? "대기"
+        : seconds
+          ? `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`
+          : "종료");
     $(".r-time-left span").textContent =
-      booking.status === "confirmed" ? "남은 시간" : "상담 상태";
+      !state && !before && seconds ? "남은 시간" : "상담 상태";
     if (!sending && !uncertain)
       status.textContent = window.state === "open" ? "" : window.message;
     complete.hidden =
@@ -1148,10 +1328,9 @@ async function chat() {
   await reload();
   refresh.onclick = reload;
   input.oninput = update;
-  $("#r-attach").onclick = () =>
-    say(
-      "이 상담방은 현재 글 메시지를 지원해요. 사진 분석은 AI 매칭 화면에서 이용할 수 있어요.",
-    );
+  $("#r-attach").remove(); // 상담방은 글 메시지만 지원한다
+  form.classList.add("r-text-only");
+  await mountSocial("chat", (box) => actions.before(box));
   form.onsubmit = async (event) => {
     event.preventDefault();
     const content = input.value.trim();
@@ -1224,6 +1403,7 @@ export async function startApp() {
   try {
     const run = {
       home,
+      experts,
       "expert-booking": profile,
       booking,
       matching,
@@ -1236,7 +1416,7 @@ export async function startApp() {
     await run();
     if (page !== "home") document.body.classList.add("mobile-live");
     const { applyFinalMetrics } = await import(
-      "./mobile-design-tokens.js?v=recent-pills-1"
+      "./mobile-design-tokens.js"
     );
     await applyFinalMetrics().catch(() => {});
   } catch (error) {

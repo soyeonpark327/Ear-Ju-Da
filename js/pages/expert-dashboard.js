@@ -19,7 +19,7 @@ const pts = (n) => `${money(n)}P`;
 // 데모 모드(?demo=1)용 예시. API를 부르지 않는다.
 const DEMO = {
   registered: true,
-  profile: { name: "이정훈", verification: "approved", trust_grade: "gold", trust_label: "최고 신뢰", rating: 5, review_count: 2, no_show_count: 0 },
+  profile: { name: "이승호 위원", verification: "approved", trust_grade: "gold", trust_label: "최고 신뢰", rating: 5, review_count: 2, no_show_count: 0 },
   bookings: { today: 1, this_week: 3, upcoming: 3, completed: 12, no_show: 0 },
   next_booking: { id: 0, start_at: new Date(Date.now() + 3 * 36e5).toISOString(), topic: "첫 양산 계약 단가 조항 검토", youth_name: "김대표" },
   points: { balance: 52000, pending: 9000, earned_total: 64000, earned_this_month: 18000 },
@@ -132,6 +132,7 @@ function setupNeeded() {
 }
 
 async function load() {
+  if (!demo) return location.replace("veteran-preview.html");
   status("dash-status", "대시보드를 불러오고 있어요.");
   if (demo) {
     render(DEMO);

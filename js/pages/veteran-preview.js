@@ -1,4 +1,5 @@
-import { veteranRoute } from "./veteran-navigation.js?v=1";
+import "./senior.js";
+import { veteranRoute } from "./veteran-navigation.js";
 
 const screens = [...document.querySelectorAll("[data-screen]")];
 const bottomItems = [...document.querySelectorAll(".v-bottom-nav [data-go]")];
@@ -144,7 +145,7 @@ if (demo) {
     [".v-home-head .v-icon-button", "notifications.html"],
     [".v-income-total header button", "points.html"],
     [".v-profile", "expert-setup.html"],
-    [".v-my-menu button:nth-child(4)", "notifications.html"],
+    [".v-my-menu button:nth-child(4)", "account-settings.html"],
   ];
   for (const [selector, page] of demoDestinations) {
     const source = document.querySelector(selector);
