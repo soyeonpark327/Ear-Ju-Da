@@ -1,6 +1,6 @@
-import { renderReference } from "./mobile-views.js?v=dec-final-1";
+import { renderReference } from "./mobile-views.js?v=veteran-1";
 const demo = new URLSearchParams(location.search).get("demo") === "1";
 if (renderReference({ live: !demo }) && !demo) {
-  const { startApp } = await import("./mobile-app.js?v=dec-final-1");
+  const { startApp } = await import("./mobile-app.js?v=veteran-1");
   await startApp();
 }

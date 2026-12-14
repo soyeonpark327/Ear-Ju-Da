@@ -1,3 +1,4 @@
+import { inVeteranFlow, veteranRoute } from "./veteran-navigation.js?v=1";
 // The actual application uses the same screen components as the supplied design.
 // API values replace only data fields; preview data never reaches live actions.
 import { icon, renderNoteSummary } from "./mobile-views.js?v=dec-final-1";
@@ -1031,7 +1032,7 @@ async function chat() {
       ? booking.expert?.profiles?.name
       : booking.youth?.name;
   $(".r-header h1").textContent = name || "상담";
-  $(".r-chat-subtitle").textContent = booking.expert?.headline || "";
+  $(".r-chat-subtitle").textContent = booking.youth_id === session.user.id ? booking.expert?.headline || "" : "청년 창업가와의 상담";
   $(".r-chat-date").textContent = new Date(
     booking.slot.start_at,
   ).toLocaleString("ko-KR", {
@@ -1059,7 +1060,7 @@ async function chat() {
   const refresh = text("button", "새로고침");
   const complete = text("button", "상담 완료");
   const report = text("a", "보고서 보기");
-  report.href = href("report", { id });
+  report.href = inVeteranFlow ? veteranRoute("report.html", { id }) : href("report", { id });
   actions.append(refresh, complete, report);
   form.before(actions);
   function allowed() {
