@@ -148,12 +148,14 @@ begin
    E'중견 건설사 현장소장 26년\n하도급 계약 및 공정 관리',
    '{건설,하도급,공정관리}', 3000, 'pending');
 
-  -- ---------- 상담 가능 시간 (내일부터 7일간) ----------
+  -- ---------- 상담 가능 시간 (내일부터 14일간, 하루 4번) ----------
   foreach v_expert in array array[v_lee, v_mk, v_choi, v_ys, v_jung, v_han] loop
-    for d in 1..7 loop
-      if (d + ascii(v_expert::text)) % 3 <> 0 then  -- 베테랑마다 쉬는 날이 다르게
+    for d in 1..14 loop
+      if (d + ascii(v_expert::text)) % 7 <> 0 then  -- 베테랑마다 일주일에 하루씩 쉬는 날이 다르게
         insert into public.availability_slots (expert_id, start_at, end_at) values
+          (v_expert, pg_temp.kst(d, 10), pg_temp.kst(d, 11)),
           (v_expert, pg_temp.kst(d, 14), pg_temp.kst(d, 15)),
+          (v_expert, pg_temp.kst(d, 16), pg_temp.kst(d, 17)),
           (v_expert, pg_temp.kst(d, 19), pg_temp.kst(d, 20));
       end if;
     end loop;
