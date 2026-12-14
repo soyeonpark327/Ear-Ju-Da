@@ -362,6 +362,15 @@ async function profile() {
   }
   const available = new Set(slots.map((s) => dateKey(s.start_at)));
   const reserve = $("#r-reserve");
+  $(".r-calendar-section .r-weekdays").before(
+    text(
+      "p",
+      slots.length
+        ? "파란 점이 있는 날짜만 예약할 수 있어요."
+        : "지금은 이 베테랑이 열어 둔 시간이 없어요.",
+      "r-calendar-hint",
+    ),
+  );
   function draw() {
     const year = month.getFullYear(),
       m = month.getMonth();
@@ -520,19 +529,9 @@ async function booking() {
     busy = false;
   if (!upcoming.some((s) => dateKey(s.start_at) === selectedDate))
     selectedDate = upcoming.length ? dateKey(upcoming[0].start_at) : "";
-  const availableDates = new Set(upcoming.map((s) => dateKey(s.start_at)));
-  const baseDate = new Date(
-    (selectedDate || dateKey(new Date())) + "T12:00:00+09:00",
-  );
-  const days = [
-    ...new Set([
-      ...Array.from({ length: 5 }, (_, i) =>
-        dateKey(new Date(baseDate.getTime() + i * 86400000)),
-      ),
-      ...availableDates,
-    ]),
-  ].sort();
-  slot = upcoming.find((s) => dateKey(s.start_at) === selectedDate) || null;
+  // 베테랑이 시간을 열어 둔 날짜만 보여준다 (눌러도 반응 없는 날짜가 없게)
+  const openDays = () =>
+    [...new Set(upcoming.map((s) => dateKey(s.start_at)))].sort();
   const button = $("#r-book-submit");
   const balance = $(".r-booking-footer>p");
   balance.textContent = user
@@ -558,12 +557,13 @@ async function booking() {
       ? "예약 중…"
       : slot
         ? `${week(selectedDate)} ${clock(slot.start_at)}으로 예약하기`
-        : "날짜와 시간을 선택해주세요";
+        : "시간을 선택해주세요";
   }
   function draw() {
     const strip = $(".r-date-strip");
+    const scrolled = strip.scrollLeft;
     strip.replaceChildren();
-    for (const d of days) {
+    for (const d of openDays()) {
       const b = document.createElement("button");
       b.append(
         text("span", week(d).slice(0, 1)),
@@ -571,16 +571,17 @@ async function booking() {
       );
       b.classList.toggle("selected", d === selectedDate);
       b.setAttribute("aria-pressed", String(d === selectedDate));
-      b.disabled = busy || !availableDates.has(d);
+      b.disabled = busy;
       b.onclick = () => {
         selectedDate = d;
-        slot = upcoming.find((s) => dateKey(s.start_at) === d) || null;
+        slot = null; // 시간은 직접 고른다 (모르는 사이에 다른 시간을 예약하지 않게)
         draw();
       };
       strip.append(b);
     }
+    strip.scrollLeft = scrolled;
     $("#r-day-heading").textContent = selectedDate
-      ? week(selectedDate)
+      ? `${Number(selectedDate.slice(5, 7))}월 ${Number(selectedDate.slice(8))}일 ${week(selectedDate)}`
       : "예약 가능한 시간이 없어요.";
     const times = $(".r-times");
     times.replaceChildren();
@@ -599,6 +600,7 @@ async function booking() {
     update();
   }
   draw();
+  $(".r-date-strip .selected")?.scrollIntoView({ block: "nearest", inline: "center" });
   const policy = $(".r-policies p:last-child>span:last-child");
   policy.textContent =
     "상담 시작 전에 취소하면 전액 환불돼요. 예약하고 오지 않으면 환불되지 않아요.";
@@ -631,18 +633,20 @@ async function booking() {
     busy = true;
     draw();
     try {
-      const api = await import("../api/bookings.js");
-      const bookingId = await api.createBooking(
-        chosen.id,
-        about,
-      );
+      const { createBooking } = await import("../api/bookings.js");
+      const bookingId = await createBooking(chosen.id, about);
       try {
         sessionStorage.removeItem("earjuda-concern");
       } catch {}
       location.href = href("chat", { id: bookingId });
     } catch (error) {
-      say(error.message);
+      say(
+        /이미 예약된/.test(error.message)
+          ? "방금 다른 분이 먼저 예약한 시간이에요. 포인트는 빠지지 않았어요. 다른 시간을 골라 주세요."
+          : error.message,
+      );
       try {
+        // 바깥의 api(베테랑)로 다시 조회한다. 이 안에서 api를 다시 선언하면 안 된다
         const fresh = await api.getSlots(id);
         upcoming.splice(
           0,
@@ -651,6 +655,7 @@ async function booking() {
         );
       } catch {}
       slot = null;
+      if (!openDays().includes(selectedDate)) selectedDate = openDays()[0] || "";
     } finally {
       busy = false;
       draw();

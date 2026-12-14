@@ -5,8 +5,6 @@
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:#e9ebef}
 .v-app{position:relative;width:min(100%,402px);min-height:100vh;margin:0 auto;background:#fff;overflow:hidden;padding-bottom:92px;font-size:14px;line-height:1.45}
-.v-status{height:58px;padding:17px 24px 0 40px;display:flex;justify-content:space-between;font-size:16px;font-weight:650;color:#10131a}
-.v-status-icons{width:72px;height:20px;display:block}
 .v-screen{display:none;padding-bottom:18px}
 .v-screen.is-active{display:block}
 .v-home-head{height:50px;padding:0 24px;display:flex;align-items:center;justify-content:space-between}
@@ -175,10 +173,7 @@ body{margin:0;min-height:100vh;background:#e9ebef}
 
 /* The reference frames use a 402 × 874 canvas. Content can grow on smaller screens. */
 .v-app{min-height:100dvh}
-.v-status{padding-right:31px;line-height:19px}
-.v-status-icons{width:auto;height:14px;display:flex;align-items:center;gap:6px}
 .v-home-head .v-icon-button{margin-right:-9px}
-.v-app:has(.v-screen:is([data-screen="schedule"],[data-screen="income"],[data-screen="editor"],[data-screen="chat"]).is-active) .v-status{padding:24px 36px 0 56px}
 .v-page-head h1,.v-chat-head h1{font-size:20px;font-weight:700}
 .v-next-card{min-height:177px;padding-top:18px}
 .v-next-card h2{font-size:17px;margin-bottom:16px}
@@ -288,3 +283,5 @@ body{margin:0;min-height:100vh;background:#e9ebef}
 .v-date-strip button{min-width:0;padding:0}
 .v-next-card:has(.v-next-person[hidden]){min-height:0}
 .v-next-person[hidden]{display:none}
+
+.v-top-space{height:calc(12px + env(safe-area-inset-top))}
