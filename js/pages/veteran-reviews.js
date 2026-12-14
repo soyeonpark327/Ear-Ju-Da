@@ -1,4 +1,4 @@
-import { statusbar, icon } from "./mobile-views.js";
+import { topSpace, icon } from "./mobile-views.js";
 const rows = [
   {
     initial: "박",
@@ -46,7 +46,7 @@ const rows = [
   },
 ];
 document.body.className = "mobile-design mobile-ui r-reviews-page";
-document.body.innerHTML = `<div class="app r-app">${statusbar()}<header class="v-header"><a href="expert-booking.html?id=preview-lee" aria-label="이전 화면">${icon("back")}</a><h1>위원 프로필</h1></header><main><section class="v-profile"><div class="v-person"><span class="v-avatar">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="7" r="4"/><path d="M4 22v-2a8 8 0 0 1 16 0v2"/></svg>'}</span><div><h2>이승호 위원 <small>♧ 경력 인증</small></h2><p>자동차 부품사 구매팀 32년</p></div></div><div class="v-tags"><span>계약</span><span>구매·조달</span><span>품질 관리</span></div><div class="v-stats"><div>상담<b>146회</b></div><div>다시 찾은 창업가<b>38%</b></div><div>평균 응답<b>2시간</b></div></div></section><nav class="v-tabs"><a href="expert-booking.html?id=preview-lee">소개</a><span aria-current="page">후기 <em>128</em></span><a href="notes.html">오답노트 5</a></nav><section class="v-summary"><div><span class="v-stars">★★★★★</span><b>4.9</b><small>후기 128개</small></div><p>이런 점이 좋았어요</p>${[
+document.body.innerHTML = `<div class="app r-app">${topSpace()}<header class="v-header"><a href="expert-booking.html?id=preview-lee" aria-label="이전 화면">${icon("back")}</a><h1>위원 프로필</h1></header><main><section class="v-profile"><div class="v-person"><span class="v-avatar">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="7" r="4"/><path d="M4 22v-2a8 8 0 0 1 16 0v2"/></svg>'}</span><div><h2>이승호 위원 <small>♧ 경력 인증</small></h2><p>자동차 부품사 구매팀 32년</p></div></div><div class="v-tags"><span>계약</span><span>구매·조달</span><span>품질 관리</span></div><div class="v-stats"><div>상담<b>146회</b></div><div>다시 찾은 창업가<b>38%</b></div><div>평균 응답<b>2시간</b></div></div></section><nav class="v-tabs"><a href="expert-booking.html?id=preview-lee">소개</a><span aria-current="page">후기 <em>128</em></span><a href="notes.html">오답노트 5</a></nav><section class="v-summary"><div><span class="v-stars">★★★★★</span><b>4.9</b><small>후기 128개</small></div><p>이런 점이 좋았어요</p>${[
   ["실무 경험이 풍부해요", 112],
   ["계약서를 같이 봐 줘요", 86],
   ["바로 써먹을 수 있어요", 74],

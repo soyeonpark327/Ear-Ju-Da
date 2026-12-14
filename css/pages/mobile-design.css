@@ -59,35 +59,6 @@ body.mobile-design {
   vertical-align: middle;
   flex-shrink: 0;
 }
-.r-statusbar {
-  height: 80px;
-  display: flex;
-  align-items: flex-start;
-  padding: 20px 34px 0 56px;
-  justify-content: space-between;
-  line-height: 24px;
-  color: #000;
-  box-sizing: border-box;
-}
-.r-statusbar b {
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: 0.1px;
-}
-.r-statusbar > span {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding-top: 6px;
-}
-.r-statusbar svg {
-  height: 14px;
-  width: 20px;
-  fill: currentColor;
-}
-.r-statusbar svg.battery {
-  width: 28px;
-}
 .r-header,
 .mobile-design:not(.mobile-ui) .page-header {
   height: 56px;
@@ -813,7 +784,6 @@ body.mobile-design {
   outline-offset: 2px;
 }
 @media (max-height: 620px) {
-  .r-page-matching .r-statusbar { height: 52px; }
   .r-matching .r-match-intro { padding-top: 24px; }
 }
 .r-match-intro {
@@ -2023,9 +1993,6 @@ body.mobile-design {
 .r-page-mypage.mobile-ui .r-mypage {
   padding-bottom: 75px;
 }
-.r-statusbar {
-  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-}
 /* One screen component tree for both live API data and the supplied examples. */
 .r-app-loading {
   position: absolute;
@@ -2684,4 +2651,8 @@ body.mobile-design {
   border-color: var(--line);
   background: #f2f3f7;
   color: #9aa0ad;
+}
+
+.r-top-space {
+  height: calc(12px + env(safe-area-inset-top));
 }

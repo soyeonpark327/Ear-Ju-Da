@@ -27,7 +27,7 @@ export async function applyFinalMetrics() {
     // Navigation labels have their own shared sizing. A page heading with
     // the same words must never resize the persistent navigation.
     // 실제 데이터와 조작 버튼도 시안 글자색·크기로 덮어쓰지 않는다.
-    if (element.closest(".r-bottom-navigation, .r-recent a, .r-note-filters, .r-my-menu, .r-statusbar, .r-profile-more, .r-section-head a, #social-actions")) continue;
+    if (element.closest(".r-bottom-navigation, .r-recent a, .r-note-filters, .r-my-menu, .r-profile-more, .r-section-head a, #social-actions")) continue;
     const value = normalize(element.textContent || "");
     if (!value) continue;
     const spec = specs.find((x) => normalize(x.text) === value);
