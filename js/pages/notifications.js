@@ -1,5 +1,5 @@
-import { inVeteranFlow, veteranRoute } from "./veteran-navigation.js?v=1";
-import { demo, init, route, status, goLogin } from "./ui.js?v=engagement-2";
+import { inVeteranFlow, veteranRoute } from "./veteran-navigation.js";
+import { demo, init, route, status, goLogin } from "./ui.js";
 const screenRoute = inVeteranFlow ? veteranRoute : route;
 init();
 const list = document.getElementById("notifications-list"),
@@ -13,9 +13,8 @@ function destination(n) {
     return screenRoute("chat.html", { id: data.booking_id });
   if (n.type === "report_ready" && data.booking_id != null)
     return screenRoute("report.html", { id: data.booking_id });
-  if (n.type === "note_sold" && data.note_id != null)
-    return route("note-detail.html", { id: data.note_id });
-  if (n.type === "review_new") return route("expert-dashboard.html");
+  if (n.type === "note_sold") return veteranRoute("my-notes.html");
+  if (n.type === "review_new") return veteranRoute("reviews.html", { mine: 1 });
   if (n.type === "verification_changed") return screenRoute("expert-setup.html");
   return null;
 }

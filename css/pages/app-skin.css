@@ -214,6 +214,7 @@ body.app-skin {
   width: fit-content;
   margin-top: 8px;
   padding: 0 14px;
+}
 .veteran-subpage .page-header > a {
   display: grid;
   min-width: 24px;
@@ -231,7 +232,6 @@ body.app-skin {
 .veteran-subpage .r-bottom-navigation img {
   display: block;
   margin-bottom: 2px;
-}
 }
 
 
@@ -259,4 +259,23 @@ body.app-skin {
 }
 .consultation-page [hidden] {
   display: none !important;
+}
+
+/* 예전 화면 공통: 뒤로 가기 칸과 안쪽 여백 */
+.app-skin .page-header > a {
+  display: grid;
+  flex: none;
+  min-width: 24px;
+  min-height: 44px;
+  place-items: center;
+}
+.app-skin .reviews-book {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  margin-top: 20px;
+}
+.app-skin :target {
+  scroll-margin-top: 76px;
 }

@@ -1,4 +1,5 @@
 import { status } from "./ui.js";
+import { MODES, isMode, pageName, saveMode, savedMode } from "./mode.js";
 import {
   signInWithId,
   signUpWithId,
@@ -17,29 +18,74 @@ const $ = (id) => document.getElementById(id);
 let mode = "login";
 let busy = false;
 
+// ---------- 이용 모드 (신입 / 경력자) ----------
+const query = new URLSearchParams(location.search);
+const returning = /access_token|error_description|_token_hash|_error/.test(location.hash + location.search);
+const userMode = isMode(query.get("mode")) ? query.get("mode") : savedMode();
+if (!userMode && !returning) {
+  // 처음 온 사람은 먼저 신입/경력자를 고른다
+  const start = new URL("start.html", location.href);
+  if (query.get("next")) start.searchParams.set("next", query.get("next"));
+  location.replace(start.href);
+}
+const appMode = userMode ?? "youth";
+saveMode(appMode);
+if (query.get("mode") !== appMode) {
+  // 소셜 로그인에서 돌아와도 같은 모드가 유지되도록 주소에 남긴다
+  const url = new URL(location.href);
+  url.searchParams.set("mode", appMode);
+  history.replaceState(null, "", url);
+}
+const MODE_TEXT = {
+  youth: ["창업을 시작하는 청년", "베테랑에게 상담받고 오답노트를 읽을 수 있어요."],
+  veteran: ["경험을 나누는 베테랑", "가입한 뒤 경력 증명서를 올리면 관리자가 확인해요."],
+};
+document.body.dataset.mode = appMode;
+$("mode-name").textContent = MODES[appMode].name;
+$("mode-desc").textContent = MODE_TEXT[appMode][0];
+$("signup-note").textContent = MODE_TEXT[appMode][1];
+document.querySelectorAll("[data-for]").forEach((button) => (button.hidden = button.dataset.for !== appMode));
+document.querySelector(`input[name="first-role"][value="${appMode}"]`).checked = true;
+
 // 로그인 후 돌아갈 곳. 같은 사이트 주소만 허용한다. 예) login.html?next=/pages/booking.html?expert=...
 const next = (() => {
   try {
-    const url = new URL(new URLSearchParams(location.search).get("next") || "home.html", location.href);
-    return url.origin === location.origin ? url.href : "home.html";
+    const url = new URL(query.get("next"), location.href);
+    if (!query.get("next") || url.origin !== location.origin) return null;
+    return ["login", "start"].includes(pageName(url.pathname)) ? null : url;
   } catch {
-    return "home.html";
+    return null;
   }
 })();
-// next 없이 로그인한 베테랑은 베테랑 앱 화면으로
-const hasNext = new URLSearchParams(location.search).has("next");
-async function goAfterLogin() {
-  if (!hasNext) {
-    try {
-      if ((await getMyProfile())?.role === "veteran") return location.replace("veteran-preview.html");
-    } catch {
-      /* 확인 못 하면 기본 화면으로 */
-    }
-  }
-  location.replace(next);
+// 역할에 맞는 첫 화면. 원래 보던 화면이 있으면 그리로 (베테랑이 청년 홈·마이로 가지는 않게)
+function destination(role) {
+  const home = (MODES[role] ?? MODES.youth).home;
+  if (!next) return home;
+  const page = pageName(next.pathname);
+  if (role === "veteran" ? ["home", "mypage"].includes(page) : page === "veteran-preview") return home;
+  return next.href;
 }
-$("back").href = next;
-$("continue").href = next;
+async function goAfterLogin() {
+  let role = appMode;
+  try {
+    role = (await getMyProfile())?.role ?? appMode;
+  } catch {
+    /* 확인 못 하면 고른 모드로 */
+  }
+  saveMode(role);
+  if (role !== appMode) {
+    // 고른 모드와 계정이 다르면 이유를 알려 주고 계정에 맞는 화면으로
+    $("auth-status").classList.add("ok");
+    status("auth-status", `${MODES[role].name}(${MODES[role].role}) 계정이에요. ${MODES[role].name} 화면으로 이동할게요.`);
+    await new Promise((done) => setTimeout(done, 1600));
+  }
+  location.replace(destination(role));
+}
+{
+  const start = new URL("start.html", location.href);
+  if (query.get("next")) start.searchParams.set("next", query.get("next"));
+  $("back").href = $("mode-change").href = start.href;
+}
 
 // Supabase 에러 메시지를 한국어로
 function friendly(message = "") {
@@ -65,13 +111,15 @@ function setMode(value) {
   updateConfirmHint();
   $("demo-box").hidden = signup;
   $("password").autocomplete = signup ? "new-password" : "current-password";
-  $("page-title").textContent = signup ? "회원가입" : "로그인";
+  $("page-title").textContent = `${MODES[appMode].name} ${signup ? "회원가입" : "로그인"}`;
   $("submit").textContent = signup ? "가입하고 시작하기" : "로그인";
-  document.title = `${signup ? "회원가입" : "로그인"} | 이어주다`;
+  document.title = `${$("page-title").textContent} | 이어주다`;
   status("auth-status", "");
 }
 $("tab-login").onclick = () => setMode("login");
 $("tab-signup").onclick = () => setMode("signup");
+$("page-title").textContent = `${MODES[appMode].name} 로그인`;
+document.title = `${MODES[appMode].name} 로그인 | 이어주다`;
 
 // 회원가입: 비밀번호 확인 칸 아래에 일치 여부를 바로 보여준다
 function updateConfirmHint() {
@@ -126,8 +174,7 @@ $("auth-form").onsubmit = async (e) => {
     const id = $("email").value.trim();
     const password = $("password").value;
     if (mode === "signup") {
-      const role = new FormData($("auth-form")).get("role");
-      const { session } = await signUpWithId({ id, password, name: $("name").value.trim(), role });
+      const { session } = await signUpWithId({ id, password, name: $("name").value.trim(), role: appMode });
       if (!session) {
         $("auth-status").classList.add("ok");
         status("auth-status", "가입 확인 메일을 보냈어요. 메일의 링크를 누른 뒤 로그인해주세요.");
@@ -160,7 +207,7 @@ $("logout").onclick = async () => {
   $("logout").disabled = true;
   try {
     await signOut();
-    location.reload();
+    location.replace("start.html");
   } catch (err) {
     status("auth-status", friendly(err.message));
     $("logout").disabled = false;
@@ -206,7 +253,7 @@ $("logout").onclick = async () => {
 
 // ---------- 역할 선택 (소셜 가입자가 처음 로그인했을 때) ----------
 function showChooseRole() {
-  ["auth-form", "demo-box", "social", "signed-in"].forEach((id) => ($(id).hidden = true));
+  ["auth-form", "demo-box", "social", "signed-in", "mode-card"].forEach((id) => ($(id).hidden = true));
   document.querySelector(".tabs").hidden = true;
   $("choose-role").hidden = false;
   $("page-title").textContent = "가입 마무리";
@@ -269,10 +316,13 @@ if (fnTokenHash) {
     document.querySelector(".tabs").hidden = true;
     $("demo-box").hidden = true;
     $("social").hidden = true;
+    $("mode-card").hidden = true;
     $("signed-in").hidden = false;
+    $("continue").href = destination(me.role);
+    $("back").href = destination(me.role);
     $("page-title").textContent = "내 계정";
     $("signed-in-text").textContent =
-      `${me.name}님(${me.role === "veteran" ? "베테랑" : "청년 창업가"})으로 로그인되어 있어요.\n보유 포인트 ${Number(me.points).toLocaleString("ko-KR")}P`;
+      `${me.name}님(${MODES[me.role]?.role ?? "회원"})으로 로그인되어 있어요.\n보유 포인트 ${Number(me.points).toLocaleString("ko-KR")}P`;
   } catch {
     // 서버 연결 실패 시 로그인 폼을 그대로 보여준다
   }

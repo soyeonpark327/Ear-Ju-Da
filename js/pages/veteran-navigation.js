@@ -1,6 +1,10 @@
 // Presentation context only. Each destination keeps its own access checks.
+import { pageName } from "./mode.js";
 const params = new URLSearchParams(location.search);
-export const inVeteranFlow = params.get("from") === "veteran";
+const page = pageName();
+// 베테랑만 쓰는 화면은 주소에 from이 없어도 베테랑 탭을 보여준다
+const VETERAN_ONLY = ["my-notes", "note-editor", "expert-setup", "expert-schedule"];
+export const inVeteranFlow = params.get("from") === "veteran" || VETERAN_ONLY.includes(page);
 const demo = params.get("demo") === "1";
 
 export function veteranRoute(page, values = {}) {
@@ -60,24 +64,30 @@ export function mountVeteranNavigation({ active, back = veteranTab(active) }) {
 }
 
 if (inVeteranFlow) {
-  const page = location.pathname.split("/").pop();
   const sections = {
-    "points.html": "income",
-    "notifications.html": "mypage",
-    "my-notes.html": "mypage",
-    "note-editor.html": "mypage",
-    "expert-setup.html": "mypage",
-    "report.html": "schedule",
-    "booking-manage.html": "schedule",
+    points: "income",
+    reviews: "income",
+    notifications: "home",
+    "my-notes": "mypage",
+    "note-editor": "mypage",
+    "expert-setup": "mypage",
+    "account-settings": "mypage",
+    favorites: "mypage",
+    library: "mypage",
+    report: "schedule",
+    "booking-manage": "schedule",
+    "expert-schedule": "schedule",
   };
   if (sections[page]) {
     mountVeteranNavigation({
       active: sections[page],
-      back: page === "note-editor.html"
+      back: page === "note-editor"
         ? veteranRoute("my-notes.html")
-        : ["report.html", "booking-manage.html"].includes(page)
+        : ["report", "booking-manage"].includes(page)
           ? veteranRoute("consultations.html")
-          : undefined,
+          : ["favorites", "library"].includes(page)
+            ? veteranRoute("account-settings.html")
+            : undefined,
     });
   }
 }

@@ -1,3 +1,4 @@
+import { inVeteranFlow, veteranRoute } from "./veteran-navigation.js";
 import { demo, money, notice, status, init, goLogin, route, avatar } from "./ui.js";
 init();
 const $ = (id) => document.getElementById(id);
@@ -10,16 +11,10 @@ let busy = false;
 const ROLE = { youth: "청년 창업가", veteran: "베테랑" };
 const PROVIDER = { google: "구글", kakao: "카카오", naver: "네이버" };
 
-// 화면이 아직 없을 수도 있는 메뉴(팀원 작업 중)는 파일이 있을 때만 보여준다
+// 상담·일정·노트 관리 등은 하단 탭과 마이 화면에 이미 있어서 여기서는 뺀다
 const MENU = [
-  { href: "consultations.html", label: "내 상담", roles: ["youth", "veteran"] },
-  { href: "notifications.html", label: "알림함", roles: ["youth", "veteran"], optional: true },
+  { href: "library.html", label: "구매한 오답노트", roles: ["youth", "veteran"] },
   { href: "favorites.html", label: "찜·차단 목록", roles: ["youth", "veteran"] },
-  { href: "library.html", label: "구매한 오답노트", roles: ["youth"], optional: true },
-  { href: "expert-dashboard.html", label: "베테랑 대시보드", roles: ["veteran"] },
-  { href: "expert-schedule.html", label: "상담 일정 관리", roles: ["veteran"] },
-  { href: "my-notes.html", label: "오답노트·한 줄 조언 관리", roles: ["veteran"], optional: true },
-  { href: "expert-setup.html", label: "베테랑 프로필·경력 인증", roles: ["veteran"] },
   { href: "admin.html", label: "관리자", admin: true },
 ];
 
@@ -48,7 +43,7 @@ async function renderMenu() {
     ...shown.filter(Boolean).map((m) => {
       const li = document.createElement("li");
       const a = document.createElement("a");
-      a.href = route(m.href);
+      a.href = inVeteranFlow ? veteranRoute(m.href) : route(m.href);
       a.textContent = m.label;
       li.append(a);
       return li;
@@ -117,7 +112,7 @@ $("my-senior").onclick = () => setSenior($("my-senior").getAttribute("aria-check
 $("my-logout").onclick = async () => {
   if (demo) return notice("예시 화면", "실제 서비스에서는 로그아웃돼요.");
   await auth.signOut();
-  location.href = route("home.html");
+  location.href = route("start.html");
 };
 
 // ---------- 탈퇴 ----------
@@ -184,6 +179,7 @@ async function start() {
     await renderMenu();
     $("my-content").hidden = false;
     status("my-status", "");
+    if (new URLSearchParams(location.search).get("edit") === "name") $("my-name-edit").click();
   } catch (e) {
     status("my-status", e.message || "불러오지 못했어요.", start);
   }

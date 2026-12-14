@@ -4,7 +4,7 @@ const $ = (id) => document.getElementById(id);
 let api = null;
 
 const DEMO = {
-  experts: [{ id: "lee", name: "이정훈", headline: "자동차 부품사 구매팀 30년", price_points: 3000 }],
+  experts: [{ id: "lee", name: "이승호 위원", headline: "자동차 부품사 구매팀 30년", price_points: 3000 }],
   notes: [{ id: 1, title: "초보 창업가가 제조사 계약 시 놓치면 100% 손해 보는 조항 5가지", price_points: 2000 }],
   blocks: [],
 };

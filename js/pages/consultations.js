@@ -1,14 +1,14 @@
 import {
   inVeteranFlow, mountVeteranNavigation, veteranRoute, veteranTab,
-} from "./veteran-navigation.js?v=1";
-import { demo, init, status } from "./ui.js?v=engagement-2";
+} from "./veteran-navigation.js";
+import { demo, init, status } from "./ui.js";
 import {
   $,
   services,
   card,
   loginRequired,
   isParticipant,
-} from "./consultation-ui.js?v=veteran-1";
+} from "./consultation-ui.js";
 init();
 let rows = [],
   me,

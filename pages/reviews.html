@@ -4,12 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>최근 상담 후기 | 이어주다</title>
-    <link rel="stylesheet" href="../css/reset.css" />
-    <link rel="stylesheet" href="../css/variables.css?v=engagement-2" />
-    <link rel="stylesheet" href="../css/pages/home-notes.css?v=engagement-2" />
-    <link rel="stylesheet" href="../css/pages/reviews.css?v=engagement-2" />
+    <link rel="stylesheet" href="../css/reset.css?v=1214" />
+    <link rel="stylesheet" href="../css/variables.css?v=1214" />
+    <link rel="stylesheet" href="../css/pages/home-notes.css?v=1214" />
+    <link rel="stylesheet" href="../css/pages/reviews.css?v=1214" />
+    <link rel="stylesheet" href="../css/pages/app-skin.css?v=1214" />
   </head>
-  <body>
+  <body data-tab="home" class="app-skin">
     <a class="skip" href="#main">본문으로 이동</a>
     <div class="app">
       <header class="page-header">
@@ -17,11 +18,12 @@
         <h1>최근 상담 후기</h1>
       </header>
       <main id="main" class="reviews-main">
-        <p>베테랑과 상담한 분들의 후기를 만나보세요.</p>
+        <p id="reviews-lead">베테랑과 상담한 분들의 후기를 만나보세요.</p>
         <p id="reviews-status" class="status" role="status"></p>
         <div id="reviews-list"></div>
       </main>
     </div>
-    <script type="module" src="../js/pages/reviews.js?v=engagement-2"></script>
+    <script type="module" src="../js/pages/reviews.js?v=1214"></script>
+    <script type="module" src="../js/pages/app-skin.js?v=1214"></script>
   </body>
 </html>

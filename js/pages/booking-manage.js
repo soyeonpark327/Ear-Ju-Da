@@ -39,7 +39,7 @@ const DEMO_BOOKING = {
   reschedule_count: 0,
   slot: { start_at: hours(26).toISOString(), end_at: hours(27).toISOString() },
   youth: { name: "김대표" },
-  expert: { profiles: { name: "이정훈" } },
+  expert: { profiles: { name: "이승호 위원" } },
 };
 const DEMO_SLOTS = [2, 3, 5].flatMap((d) =>
   ["14:00", "19:00"].map((t, i) => {

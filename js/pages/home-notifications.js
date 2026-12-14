@@ -1,4 +1,4 @@
-import { demo, route, goLogin, notice } from "./ui.js?v=engagement-2";
+import { demo, route, goLogin, notice } from "./ui.js";
 export function initNotifications() {
   const bell = document.getElementById("notifications");
   if (!bell) return;

@@ -1,4 +1,4 @@
-import { statusbar, icon } from "./mobile-views.js?v=fix-5";
+import { statusbar, icon } from "./mobile-views.js";
 const rows = [
   {
     initial: "박",

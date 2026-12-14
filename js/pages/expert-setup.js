@@ -1,4 +1,4 @@
-import { inVeteranFlow, veteranTab } from "./veteran-navigation.js?v=1";
+import { inVeteranFlow, veteranTab } from "./veteran-navigation.js";
 import { demo, money, notice, status, init, goLogin, route } from "./ui.js";
 init();
 const $ = (id) => document.getElementById(id);
@@ -48,7 +48,7 @@ function renderState() {
   $("setup-title").textContent = registered ? "베테랑 프로필 수정" : "베테랑 프로필 등록";
   document.title = `${$("setup-title").textContent} | 이어주다`;
   $("setup-steps").hidden = registered && mine.verification === "approved";
-  $("setup-cert-required").hidden = registered && !!mine.certificate_path;
+  $("setup-cert-required").hidden = registered && (!!mine.certificate_path || mine.verification === "approved");
   $("setup-cert-view").hidden = !(registered && mine.certificate_path);
   $("setup-submit").textContent = !registered
     ? "등록하고 승인 요청하기"
@@ -98,7 +98,8 @@ function validate() {
   if (!$("setup-industry").value) return invalid("setup-industry", "분야를 골라 주세요.");
   const years = Number($("setup-years").value);
   if (!Number.isInteger(years) || years < 1 || years > 60) return invalid("setup-years", "경력 연수를 1~60 사이 숫자로 적어 주세요.");
-  if (!mine?.certificate_path && !$("setup-file").files[0]) return invalid("setup-file", "경력 증명서를 올려 주세요. 관리자가 확인한 뒤 승인돼요.");
+  // 이미 승인된 베테랑은 증명서를 다시 올리지 않아도 소개를 고칠 수 있다
+  if (!mine?.certificate_path && mine?.verification !== "approved" && !$("setup-file").files[0]) return invalid("setup-file", "경력 증명서를 올려 주세요. 관리자가 확인한 뒤 승인돼요.");
   return true;
 }
 
@@ -153,7 +154,7 @@ function showNext() {
   a.id = "setup-next";
   a.className = "outline full setup-next";
   a.href = inVeteranFlow ? veteranTab("mypage") : route("expert-dashboard.html");
-  a.textContent = "대시보드로 가기";
+  a.textContent = "마이페이지로 가기";
   $("setup-form").append(a);
 }
 

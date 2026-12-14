@@ -2,5 +2,5 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
   "trailingSlash": false,
-  "redirects": [{ "source": "/", "destination": "/pages/home", "permanent": false }]
+  "redirects": [{ "source": "/", "destination": "/pages/start", "permanent": false }]
 }

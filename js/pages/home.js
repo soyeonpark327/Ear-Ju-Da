@@ -7,8 +7,8 @@ import {
   status,
   init,
   avatar,
-} from "./ui.js?v=engagement-2";
-import { initNotifications } from "./home-notifications.js?v=fix-1";
+} from "./ui.js";
+import { initNotifications } from "./home-notifications.js";
 init();
 initNotifications();
 const categories = [
