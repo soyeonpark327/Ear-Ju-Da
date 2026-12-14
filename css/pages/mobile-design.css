@@ -2699,3 +2699,19 @@ body.mobile-design {
 .r-top-space {
   height: calc(12px + env(safe-area-inset-top));
 }
+/* 채팅: 시안 고정 높이 대신 휴대폰 화면에 맞춰 상담 완료 버튼이 바로 보이게 */
+.mobile-live.r-page-chat .r-app,
+.mobile-live .r-page-chat .r-app {
+  min-height: 100dvh;
+}
+.mobile-live.r-page-chat .r-chat,
+.mobile-live .r-page-chat .r-chat {
+  min-height: calc(100dvh - 81px - env(safe-area-inset-top));
+  padding-bottom: 20px;
+}
+.mobile-live.r-page-chat .r-chat .r-composer,
+.mobile-live .r-page-chat .r-chat .r-composer {
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  margin-top: 18px;
+  flex-shrink: 0;
+}
