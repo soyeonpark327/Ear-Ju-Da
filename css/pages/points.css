@@ -103,3 +103,8 @@
   flex: 1;
   min-height: 48px;
 }
+
+#points-charge-title,
+#points-history-title {
+  scroll-margin-top: 76px;
+}

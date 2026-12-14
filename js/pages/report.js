@@ -1,5 +1,5 @@
-import { mountReview } from "./review-form.js?v=engagement-2";
-import { demo, init, route, status } from "./ui.js?v=engagement-2";
+import { mountReview } from "./review-form.js";
+import { demo, init, route, status } from "./ui.js";
 import {
   $,
   services,
@@ -7,7 +7,7 @@ import {
   showBookingContext,
   isParticipant,
   loginRequired,
-} from "./consultation-ui.js?v=engagement-2";
+} from "./consultation-ui.js";
 init();
 const id = new URLSearchParams(location.search).get("id");
 let api,

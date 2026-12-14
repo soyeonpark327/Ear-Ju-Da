@@ -8,7 +8,7 @@ import {
   goLogin,
   avatar,
   route,
-} from "./ui.js?v=engagement-2";
+} from "./ui.js";
 init();
 const $ = (id) => document.getElementById(id),
   params = new URLSearchParams(location.search);

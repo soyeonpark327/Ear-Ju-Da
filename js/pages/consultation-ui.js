@@ -1,5 +1,5 @@
-import { mountReview } from "./review-form.js?v=engagement-2";
-import { demo, money, route, status, goLogin } from "./ui.js?v=engagement-2";
+import { mountReview } from "./review-form.js";
+import { demo, money, route, status, goLogin } from "./ui.js";
 export const $ = (id) => document.getElementById(id);
 export const dateTime = (value) => {
   if (!value || !Number.isFinite(new Date(value).getTime()))
@@ -24,6 +24,7 @@ export const stateLabel = (state) =>
     confirmed: "예약된 상담",
     completed: "상담 완료",
     cancelled: "취소된 상담",
+    no_show: "불참 처리된 상담",
   })[state] || "상태 확인 필요";
 export const person = (booking, me) =>
   booking.youth_id === me.id

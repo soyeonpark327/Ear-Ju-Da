@@ -1,4 +1,5 @@
-import { veteranRoute } from "./veteran-navigation.js?v=1";
+import { applySenior, isSenior } from "./senior.js";
+import { veteranRoute } from "./veteran-navigation.js";
 
 // 베테랑 앱(veteran-preview.html)을 실제 데이터로 채운다. ?demo=1이면 시안 그대로 둔다.
 const demo = new URLSearchParams(location.search).get("demo") === "1";
@@ -40,7 +41,8 @@ function el(tag, cls, text) {
 }
 function portrait(name) {
   const key = { "이승호 위원": "lee", "박정미 대표": "park", "정광일 노무사": "jung" }[name];
-  return key ? `../assets/home/expert-${key}.png?v=portraits-1` : null;
+  const example = { 최동수: "senior-v1", 정성호: "man-v1" }[name]; // 데모 인물용 AI 예시 사진
+  return key ? `../assets/home/expert-${key}.png?v=portraits-1` : example ? `../assets/home/ai-portraits/${example}.jpg` : null;
 }
 
 // ---------- 홈 ----------
@@ -66,7 +68,32 @@ async function fillHome(d) {
     btn.textContent = "상담 가능 시간 열기";
   }
   rebind($('.v-shortcuts [data-go="editor"]'), go("note-editor.html"));
-  rebind($(".v-home-head .v-icon-button"), go("notifications.html"));
+  const bell = rebind($(".v-home-head .v-icon-button"), go("notifications.html"));
+  import("../api/notifications.js")
+    .then((n) => n.getUnreadCount())
+    .then((n) => {
+      bell.classList.toggle("has-unread", n > 0);
+      if (n > 0) bell.setAttribute("aria-label", `알림, 안 읽은 알림 ${n}개`);
+    })
+    .catch(() => {});
+  // 승인 전이면 지금 상태와 할 일을 맨 위에 알려준다
+  const state = d.profile.verification;
+  if (state !== "approved") {
+    const note = el("button", `v-verify-notice is-${state}`);
+    note.type = "button";
+    note.append(
+      el("b", null, state === "pending" ? "경력 확인을 기다리고 있어요" : "경력 증명서를 다시 올려 주세요"),
+      el(
+        "span",
+        null,
+        state === "pending"
+          ? "승인되면 베테랑 목록에 보이고 예약을 받을 수 있어요. 그동안 상담 시간을 미리 열어 두세요."
+          : "확인하지 못한 이유를 보고 새 증명서를 올리면 다시 검토해요.",
+      ),
+    );
+    note.onclick = go("expert-setup.html");
+    $(".v-home-content").prepend(note);
+  }
   for (const box of [$(".v-income-banner"), $(".v-income-total")]) {
     $("header b", box).textContent = `${monthNow}월 수익`;
     $("strong", box).textContent = `${money(d.points.earned_this_month)}P`;
@@ -84,6 +111,11 @@ async function fillIncome(d) {
   $("span", stats[0]).textContent = `${monthNow}월 상담`;
   $("b", stats[0]).textContent = `${earned.filter((r) => r.type === "booking_payout" && thisMonth(r)).length}회`;
   $("b", stats[1]).lastChild.textContent = ` ${d.profile.review_count ? d.profile.rating : "-"}`;
+  const rating = rebind(stats[1], go("reviews.html", { mine: 1 }));
+  rating.setAttribute("role", "button");
+  rating.tabIndex = 0;
+  rating.onkeydown = (event) => event.key === "Enter" && rating.click();
+  $("span", rating).textContent = `받은 별점 · 후기 ${d.profile.review_count || 0}개 ›`;
   const list = $(".v-earnings");
   list.replaceChildren(
     ...earned.slice(0, 5).map((r) => {
@@ -117,26 +149,24 @@ async function fillMypage(d, me) {
   const v = $(".v-verified");
   $("header span", v).textContent = p.verification === "approved" ? "인증 완료" : p.verification === "pending" ? "승인 대기" : "다시 확인 필요";
   const trust = $("p", v);
-  trust.replaceChildren("신뢰 등급 ", el("em", null, p.trust_label || "확인 중"));
+  trust.replaceChildren("신뢰 등급 ", el("em", null, p.trust_label || "승인되면 정해져요"));
   $(".v-badges", v).replaceChildren(...(p.badges || []).map((b) => el("b", null, b)));
   const menu = $$(".v-my-menu button");
   rebind(menu[0], go("my-notes.html"));
   const size = rebind(menu[2], async () => {
-    const on = !document.documentElement.classList.contains("senior-mode");
-    document.documentElement.classList.toggle("senior-mode", on);
+    const on = !isSenior();
+    applySenior(on);
     $("b", size).textContent = on ? "크게" : "보통";
-    try {
-      localStorage.setItem("earjuda-senior", on ? "1" : "0");
-    } catch {}
+    toast(on ? "글씨를 크게 했어요." : "글씨를 보통으로 했어요.");
     api.updateMyProfile({ senior_mode: on }).catch(() => {});
   });
   $("b", size).textContent = me.senior_mode ? "크게" : "보통";
-  document.documentElement.classList.toggle("senior-mode", !!me.senior_mode);
-  rebind(menu[3], go("notifications.html"));
-  rebind(menu[4], () => toast("문의: 앱 안 신고하기 또는 관리자에게 알려 주세요."));
+  applySenior(me.senior_mode);
+  rebind(menu[3], go("account-settings.html"));
+  rebind(menu[4], () => toast("서비스 문의는 프로젝트 운영자에게 알려 주세요."));
   rebind($(".v-my-menu .v-logout"), async () => {
     await api.signOut();
-    location.href = "login.html";
+    location.href = "start.html";
   });
 }
 
@@ -153,6 +183,14 @@ async function loadSchedule() {
   renderDay();
 }
 function renderStrip() {
+  if (!$(".v-month-link")) {
+    const month = el("a", "v-history-link v-month-link", "한 달 일정 보기");
+    month.href = veteranRoute("expert-schedule.html");
+    const history = $('[data-screen="schedule"] .v-history-link');
+    const row = el("div", "v-link-row");
+    history.replaceWith(row);
+    row.append(history, month);
+  }
   const strip = $(".v-date-strip");
   strip.replaceChildren(
     ...days.map((k) => {

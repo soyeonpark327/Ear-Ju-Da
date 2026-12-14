@@ -1,6 +1,15 @@
 // 기존 화면에 새 디자인과 같은 하단 탭을 붙인다. <body class="app-skin" data-tab="consultations">
+import { inVeteranFlow } from "./veteran-navigation.js";
 const tab = document.body.dataset.tab;
-if (tab && !document.body.classList.contains("veteran-subpage")) {
+// 예전 화면의 글자 화살표를 새 디자인 화살표로
+const backLink = document.querySelector(".page-header > a");
+if (backLink?.textContent.trim() === "〈") {
+  const arrow = document.createElement("img");
+  arrow.src = "../assets/veteran/icons/back.svg";
+  arrow.alt = "";
+  backLink.replaceChildren(arrow);
+}
+if (tab && !inVeteranFlow && !document.body.classList.contains("veteran-subpage")) {
   const demo = new URLSearchParams(location.search).get("demo") === "1";
   const items = [
     ["home", "홈", '<path d="m3 10 9-8 9 8v12h-6v-8H9v8H3Z"/>'],

@@ -1,4 +1,4 @@
-import { reviewApi, reviewCard } from "./review-form.js?v=engagement-2";
+import { reviewApi, reviewCard } from "./review-form.js";
 import {
   demo,
   money,
@@ -8,7 +8,7 @@ import {
   init,
   avatar,
   route,
-} from "./ui.js?v=engagement-2";
+} from "./ui.js";
 init();
 const $ = (id) => document.getElementById(id);
 let id = new URLSearchParams(location.search).get("id");

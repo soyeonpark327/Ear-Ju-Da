@@ -273,3 +273,18 @@ body{margin:0;min-height:100vh;background:#e9ebef}
   border-radius: 14px;
   font-weight: 700;
 }
+
+/* 승인 대기·반려 안내 */
+.v-verify-notice{display:block;width:100%;margin-bottom:16px;padding:14px 18px;border:0;border-radius:18px;background:#fff4d6;color:#6b4700;font:inherit;text-align:left}
+.v-verify-notice.is-rejected{background:#ffe7e8;color:#a51d25}
+.v-verify-notice b{display:block;font-size:15px}
+.v-verify-notice span{display:block;margin-top:3px;font-size:13px;line-height:1.5}
+.v-icon-button{position:relative}
+.v-icon-button.has-unread::after{content:"";position:absolute;top:9px;right:9px;width:8px;height:8px;border:1.5px solid #fff;border-radius:50%;background:#ff4b54}
+.v-income-stats [role="button"]{cursor:pointer}
+.v-link-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.v-link-row .v-history-link{margin:0}
+.v-date-strip{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.v-date-strip button{min-width:0;padding:0}
+.v-next-card:has(.v-next-person[hidden]){min-height:0}
+.v-next-person[hidden]{display:none}
