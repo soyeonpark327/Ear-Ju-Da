@@ -12,10 +12,6 @@ body.app-skin {
   flex: none;
   max-width: none;
 }
-.r-art-back,
-.r-art-chat-back {
-  transform: rotate(90deg);
-}
 .r-art-count-chevron,
 .r-art-cal-next {
   transform: rotate(-90deg);
@@ -44,6 +40,8 @@ button:disabled > .r-art {
   height: 23px;
   min-height: 0;
   margin: 0;
+  display: grid;
+  place-items: center;
 }
 /* 아이콘은 시안 크기 그대로 두고 누르는 범위만 넓힌다 */
 .mobile-ui .r-header > a::after,
@@ -441,10 +439,6 @@ button:disabled > .r-art {
   border-radius: 18.343px;
   font-size: 13.248px;
   line-height: 1.6;
-}
-.r-match-thread .r-ai-reply > div > p:first-of-type {
-  min-width: 100%;
-  text-align: center;
 }
 .r-match-card {
   margin-top: 14.6px;
@@ -917,7 +911,7 @@ button:disabled > .r-art {
 .r-purchase {
   gap: 14px;
   border-color: #e5e7eb;
-  padding: 12px 24px max(clamp(12px, 3.6dvh, 32px), env(safe-area-inset-bottom));
+  padding: 10px 24px max(10px, env(safe-area-inset-bottom));
 }
 .r-purchase b {
   display: block;
@@ -986,6 +980,7 @@ button:disabled > .r-art {
   padding: 12px;
   border-radius: 18px;
   line-height: 1.6;
+  word-break: keep-all;
 }
 .r-chat-line small {
   color: #474a54;
@@ -1298,11 +1293,24 @@ button:disabled > .r-art {
   margin-left: 0;
 }
 .r-page-chat .r-header {
-  padding-left: 14px;
-  gap: 8px;
+  padding-left: 19px;
+  gap: 3px;
 }
 .r-page-chat .r-header > a {
   width: 33px;
+}
+/* 말풍선·안내 상자는 글자 길이에 맞춘다 */
+.r-match-thread .r-ai-reply > div > p:first-of-type {
+  width: fit-content;
+  padding-inline: 16px;
+}
+.r-match-card > p {
+  word-break: normal;
+}
+.r-locked > .r-note-lock-notice {
+  width: fit-content;
+  max-width: 100%;
+  padding-inline: 16px;
 }
 .r-file {
   padding-inline: 18px;
@@ -1350,11 +1358,8 @@ button:disabled > .r-art {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding-left: 2px;
-  font-size: 14px;
-  font-weight: 700;
+  height: 31px;
   line-height: 22px;
-  color: #111827;
 }
 .auth-brand-name strong {
   padding: 0 10px;
@@ -1364,14 +1369,14 @@ button:disabled > .r-art {
   color: #006b86;
 }
 .auth-tagline {
-  margin-top: 9px;
+  margin-top: 1px;
   font-size: 13px;
   line-height: 21px;
   white-space: pre-line;
   color: #555b66;
 }
 #auth-form {
-  margin-top: 33px;
+  margin-top: 36px;
 }
 .auth-page .field-label {
   margin: 17px 0 9px;
@@ -1434,7 +1439,7 @@ button:disabled > .r-art {
 .auth-page .tabs {
   display: flex;
   justify-content: center;
-  margin: 15px 0 0;
+  margin: 0;
   padding: 0;
   background: none;
 }
@@ -1456,7 +1461,7 @@ button:disabled > .r-art {
   background: #d9dce2;
 }
 .auth-page .social {
-  margin-top: 8px;
+  margin-top: 14px;
 }
 .auth-page .divider {
   font-weight: 400;
@@ -2077,4 +2082,23 @@ button:disabled > .r-art {
 }
 #reviews-lead:not(:empty) {
   margin-bottom: 16px;
+}
+
+/* Ai 매칭 입력창은 화면 맨 아래에 붙인다 */
+.r-matching .r-composer {
+  margin-block: 8px max(10px, env(safe-area-inset-bottom));
+}
+.mobile-live.r-page-chat .r-chat .r-composer,
+.mobile-live .r-page-chat .r-chat .r-composer {
+  bottom: max(10px, env(safe-area-inset-bottom));
+}
+/* 입력창 아래로 지나가는 대화가 비치지 않게 가린다 */
+.mobile-live .r-chat .r-composer::after {
+  content: "";
+  position: absolute;
+  top: calc(100% + 1px);
+  right: -1px;
+  left: -1px;
+  height: max(10px, env(safe-area-inset-bottom));
+  background: #fff;
 }

@@ -89,8 +89,8 @@ ES Modules를 쓰기 때문에 HTML 파일을 더블클릭해서 열면 동작�
 
 ## 첫 화면과 이용 모드
 
-- 주소(`/`)로 들어오면 `pages/start.html`에서 **신입(청년 창업가) / 경력자(베테랑)** 를 고르고, 고른 모드의 로그인·회원가입 화면(`login.html?mode=youth|veteran`)으로 갑니다.
-- 로그인 뒤 화면은 고른 모드가 아니라 **계정의 역할**(`profiles.role`)로 정해집니다. 신입은 `home.html`, 경력자는 `veteran-preview.html`(베테랑 앱)로 갑니다.
+- 주소(`/`)로 들어오면 `pages/start.html`의 오프닝이 한 번 나온 뒤 로그인 화면(`login.html`)으로 갑니다. 경력자는 로그인 화면 아래 **베테랑이신가요?** 를 눌러 경력자 로그인·회원가입(`login.html?mode=veteran`)으로 갑니다.
+- 로그인 뒤 화면은 로그인 화면의 모드가 아니라 **계정의 역할**(`profiles.role`)로 정해집니다. 신입은 `home.html`, 경력자는 `veteran-preview.html`(베테랑 앱)로 갑니다.
 - 경력자는 가입 → 프로필·경력 증명서 등록(`expert-setup.html`) → 관리자 승인(`admin.html`) 순서로 목록에 노출됩니다.
 
 ## 브랜치 전략

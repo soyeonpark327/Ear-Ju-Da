@@ -20,14 +20,7 @@ let busy = false;
 
 // ---------- 이용 모드 (신입 / 경력자) ----------
 const query = new URLSearchParams(location.search);
-const returning = /access_token|error_description|_token_hash|_error/.test(location.hash + location.search);
 const userMode = isMode(query.get("mode")) ? query.get("mode") : savedMode();
-if (!userMode && !returning) {
-  // 처음 온 사람은 먼저 신입/경력자를 고른다
-  const start = new URL("start.html", location.href);
-  if (query.get("next")) start.searchParams.set("next", query.get("next"));
-  location.replace(start.href);
-}
 const appMode = userMode ?? "youth";
 saveMode(appMode);
 if (query.get("mode") !== appMode) {
@@ -75,23 +68,16 @@ async function goAfterLogin() {
     /* 확인 못 하면 고른 모드로 */
   }
   saveMode(role);
-  if (role !== appMode) {
-    // 고른 모드와 계정이 다르면 이유를 알려 주고 계정에 맞는 화면으로
-    $("auth-status").classList.add("ok");
-    status("auth-status", `${MODES[role].name}(${MODES[role].role}) 계정이에요. ${MODES[role].name} 화면으로 이동할게요.`);
-    await new Promise((done) => setTimeout(done, 1600));
-  }
   location.replace(destination(role));
 }
 {
-  const start = new URL("start.html", location.href);
-  if (query.get("next")) start.searchParams.set("next", query.get("next"));
-  $("back").href = start.href;
   // 아래 카드: 신입 로그인에서는 경력자로, 경력자 로그인에서는 신입으로 바꾼다
   const other = appMode === "youth" ? "veteran" : "youth";
   const change = new URL(location.href.split("#")[0]);
   change.searchParams.set("mode", other);
   $("mode-change").href = change.href;
+  // 뒤로: 경력자 로그인에서는 기본 로그인으로, 기본 로그인에서는 로그인 없이 둘러보는 홈으로
+  if (appMode === "veteran") $("back").href = change.href;
   if (other === "youth") {
     $("mode-change-title").textContent = "창업을 준비 중이신가요?";
     $("mode-change-text").textContent = "베테랑의 오답노트와 상담을 만나 보세요";
@@ -110,6 +96,7 @@ function friendly(message = "") {
   return message || "다시 시도해주세요.";
 }
 
+const pageTitle = (name) => (appMode === "veteran" ? `경력자 ${name}` : name);
 function setMode(value) {
   mode = value;
   const signup = mode === "signup";
@@ -124,7 +111,8 @@ function setMode(value) {
   updateConfirmHint();
   $("demo-box").hidden = signup;
   $("password").autocomplete = signup ? "new-password" : "current-password";
-  $("page-title").textContent = `${MODES[appMode].name} ${signup ? "회원가입" : "로그인"}`;
+  $("page-title").textContent = pageTitle(signup ? "회원가입" : "로그인");
+  $("email-label").textContent = signup ? "이메일 또는 휴대폰 번호" : "이메일";
   $("submit").textContent = signup ? "가입하고 시작하기" : "로그인";
   document.title = `${$("page-title").textContent} | 이어주다`;
   status("auth-status", "");
@@ -140,8 +128,8 @@ $("show-password").onclick = () => {
   $("show-password").setAttribute("aria-pressed", String(show));
 };
 $("tab-signup").onclick = () => setMode("signup");
-$("page-title").textContent = `${MODES[appMode].name} 로그인`;
-document.title = `${MODES[appMode].name} 로그인 | 이어주다`;
+$("page-title").textContent = pageTitle("로그인");
+document.title = `${pageTitle("로그인")} | 이어주다`;
 
 // 회원가입: 비밀번호 확인 칸 아래에 일치 여부를 바로 보여준다
 function updateConfirmHint() {
