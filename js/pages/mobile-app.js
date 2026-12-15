@@ -1284,6 +1284,23 @@ async function chat() {
       sending || uncertain || Date.now() < new Date(booking.slot.start_at);
     report.hidden = booking.status !== "completed";
   }
+  // 줄이 바뀐 말풍선은 오른쪽이 비어 보여서, 가장 긴 줄에 맞춰 폭을 줄인다
+  function fitBubbles() {
+    const bubbles = [...host.querySelectorAll(".r-chat-line p")];
+    bubbles.forEach((bubble) => (bubble.style.width = ""));
+    const widths = bubbles.map((bubble) => {
+      const range = document.createRange();
+      range.selectNodeContents(bubble);
+      const lines = [...range.getClientRects()];
+      if (!lines.length) return "";
+      const style = getComputedStyle(bubble);
+      const longest = Math.max(...lines.map((l) => l.right)) - Math.min(...lines.map((l) => l.left));
+      return `${Math.ceil(longest + parseFloat(style.paddingLeft) + parseFloat(style.paddingRight)) + 1}px`;
+    });
+    bubbles.forEach((bubble, i) => (bubble.style.width = widths[i]));
+  }
+  window.addEventListener("resize", fitBubbles);
+  document.fonts?.ready.then(fitBubbles);
   function render() {
     const near =
       window.innerHeight + window.scrollY >=
@@ -1309,6 +1326,7 @@ async function chat() {
           "r-app-message",
         ),
       );
+    fitBubbles();
     if (near) host.lastElementChild?.scrollIntoView({ block: "nearest" });
   }
   function add(m) {

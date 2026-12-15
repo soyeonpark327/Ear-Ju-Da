@@ -194,14 +194,13 @@ fieldset .field-label:first-child {
   width: 20px;
   height: 20px;
 }
-/* 카카오 디자인 가이드: #FEE500 배경, 검정 말풍선, 85% 검정 글자 */
+/* 간편 로그인 색은 디자이너 피그마 "최종" 값 */
 .kakao {
-  background: #fee500;
-  color: rgba(0, 0, 0, 0.85);
+  background: #fae64d;
+  color: #25220b;
 }
-/* 네이버 디자인 가이드: #03C75A 배경, 흰색 N */
 .naver {
-  background: #03c75a;
+  background: #5ac467;
   color: white;
 }
 .naver .social-logo {
@@ -209,7 +208,6 @@ fieldset .field-label:first-child {
   height: 15px;
   left: 20px;
 }
-/* 구글 디자인 가이드: 흰 배경, 회색 테두리, 4색 G */
 .google {
   background: white;
   color: #1f1f1f;
@@ -219,44 +217,6 @@ fieldset .field-label:first-child {
   margin-top: 10px;
 }
 
-/* 신입 / 경력자 모드 표시 */
-.mode-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 18px;
-  padding: 12px 16px;
-  border-radius: 16px;
-  background: #e6f9fd;
-}
-.mode-card p {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
-  min-width: 0;
-  font-size: 13.5px;
-  color: #44505f;
-}
-.mode-card strong {
-  padding: 3px 12px;
-  border-radius: 20px;
-  background: var(--cyan);
-  font-size: 13px;
-  color: #fff;
-}
-.mode-card a {
-  display: grid;
-  flex: none;
-  min-height: 44px;
-  place-items: center;
-  font-size: 13px;
-  font-weight: 600;
-  color: #0a7f98;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 .auth [hidden] {
   display: none !important;
 }
@@ -272,6 +232,6 @@ fieldset .field-label:first-child {
   min-height: 56px;
   font-size: 17px;
 }
-[data-mode="veteran"] .auth :is(.hint, .demo-box p, .mode-card p, .status) {
+[data-mode="veteran"] .auth :is(.hint, .demo-box p, .status) {
   font-size: 15px;
 }
