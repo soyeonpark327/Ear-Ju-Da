@@ -4,14 +4,61 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>시작하기 | 이어주다</title>
-    <link rel="stylesheet" href="../css/reset.css?v=1214e" />
-    <link rel="stylesheet" href="../css/variables.css?v=1214e" />
-    <link rel="stylesheet" href="../css/pages/home-notes.css?v=1214e" />
-    <link rel="stylesheet" href="../css/pages/app-skin.css?v=1214e" />
-    <link rel="stylesheet" href="../css/pages/start.css?v=1214e" />
+    <script>
+      // 오프닝은 앱을 새로 열 때 한 번만 보여준다 (다시 보기: start.html?splash=1)
+      try {
+        if (!sessionStorage.getItem("earjuda-splash") || /[?&]splash=1/.test(location.search)) {
+          document.documentElement.className = "splash-on";
+          sessionStorage.setItem("earjuda-splash", "1");
+        }
+      } catch (e) {}
+    </script>
+    <link rel="preload" as="image" href="../assets/design/splash-bg.png" />
+    <link rel="preload" as="image" href="../assets/design/splash-logo.png" />
+    <link rel="stylesheet" href="../css/reset.css?v=1215a" />
+    <link rel="stylesheet" href="../css/variables.css?v=1215a" />
+    <link rel="stylesheet" href="../css/pages/home-notes.css?v=1215a" />
+    <link rel="stylesheet" href="../css/pages/app-skin.css?v=1215a" />
+    <link rel="stylesheet" href="../css/pages/design-match.css?v=1215a" />
+    <link rel="stylesheet" href="../css/pages/start.css?v=1215a" />
   </head>
   <body class="app-skin start-page">
     <a class="skip" href="#main">본문으로 이동</a>
+    <div id="splash" class="splash" aria-hidden="true">
+      <img class="splash-bg" src="../assets/design/splash-bg.png" alt="" />
+      <div class="splash-title">
+        <p>세대를 잇는 창업 노하우</p>
+        <img src="../assets/design/splash-logo.png" width="199" height="66" alt="" />
+      </div>
+    </div>
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var splash = document.getElementById("splash");
+        window.splashDone = new Promise(function (done) {
+          function end() {
+            if (root.classList.contains("splash-hold")) return done();
+            root.classList.remove("splash-on", "splash-go");
+            splash.remove();
+            done();
+          }
+          if (!root.classList.contains("splash-on")) return end();
+          function go() {
+            if (!root.classList.contains("splash-on") || root.classList.contains("splash-go")) return;
+            root.classList.add("splash-go");
+            setTimeout(end, 2500);
+          }
+          // 그림이 준비되면 시작하고, 늦어도 1.5초 뒤에는 시작한다
+          Promise.all(
+            [].map.call(splash.querySelectorAll("img"), function (img) {
+              return img.decode().catch(function () {});
+            }),
+          ).then(go);
+          setTimeout(go, 1500);
+          splash.onclick = end;
+        });
+      })();
+    </script>
     <div class="app">
       <main id="main" class="start">
         <img class="start-logo" src="../assets/veteran/icons/logo.svg" alt="이어주다" />
@@ -42,6 +89,6 @@
         <a class="start-guest" href="home.html">로그인 없이 둘러보기</a>
       </main>
     </div>
-    <script type="module" src="../js/pages/start.js?v=1214e"></script>
+    <script type="module" src="../js/pages/start.js?v=1215a"></script>
   </body>
 </html>

@@ -2,9 +2,11 @@ import { inVeteranFlow, veteranRoute } from "./veteran-navigation.js";
 import { demo, money, status, init, goLogin, route } from "./ui.js";
 const screenRoute = inVeteranFlow ? veteranRoute : route;
 init();
+if (inVeteranFlow) document.querySelector(".page-header h1").textContent = "내 포인트";
 const $ = (id) => document.getElementById(id);
 let busy = false;
-let pending = 0;
+let pending = 10000;
+let balance = 0;
 
 const when = (value) =>
   new Intl.DateTimeFormat("ko-KR", {
@@ -29,7 +31,9 @@ const DEMO = {
 };
 
 function renderBalance(points) {
+  balance = Number(points) || 0;
   $("points-balance").textContent = `${money(points)}P`;
+  choose(pending);
 }
 
 function renderHistory(rows) {
@@ -67,16 +71,35 @@ function renderHistory(rows) {
   );
 }
 
+// 시안처럼 금액을 고르고 아래 버튼으로 충전한다
 function renderOptions(options) {
   $("points-charge-options").replaceChildren(
     ...options.map((amount) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = `+${money(amount)}P`;
-      button.onclick = () => askCharge(amount);
-      return button;
+      const label = document.createElement("label");
+      label.className = "points-option";
+      const input = document.createElement("input");
+      input.type = "radio";
+      input.name = "points-amount";
+      input.value = amount;
+      input.checked = amount === pending;
+      input.onchange = () => choose(amount);
+      const mark = document.createElement("i");
+      const name = document.createElement("strong");
+      name.textContent = `${money(amount)}P`;
+      const hint = document.createElement("small");
+      hint.textContent = `3,000P 상담 ${Math.floor(amount / 3000)}회`;
+      const price = document.createElement("b");
+      price.textContent = `${money(amount)}원`;
+      label.append(input, mark, name, hint, price);
+      return label;
     }),
   );
+  choose(pending);
+}
+function choose(amount) {
+  pending = amount;
+  $("points-after").textContent = `${money(balance + amount)}P`;
+  $("points-charge").textContent = `${money(amount)}P 충전하기`;
 }
 
 function askCharge(amount) {
@@ -89,6 +112,7 @@ function askCharge(amount) {
   $("points-confirm").showModal();
 }
 
+$("points-charge").onclick = () => askCharge(pending);
 $("points-confirm-cancel").onclick = () => $("points-confirm").close();
 $("points-confirm-ok").onclick = async () => {
   if (busy || demo) return;
@@ -97,8 +121,7 @@ $("points-confirm-ok").onclick = async () => {
   status("points-charge-status", "충전하고 있어요…");
   try {
     const api = await import("../api/points.js");
-    const balance = await api.chargePoints(pending);
-    renderBalance(balance);
+    renderBalance(await api.chargePoints(pending));
     renderHistory(await api.getPointHistory());
     status("points-charge-status", `${money(pending)}P가 충전됐어요.`);
   } catch (e) {

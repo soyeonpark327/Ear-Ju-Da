@@ -7,15 +7,16 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
     />
     <title>상담 보고서 | 이어주다</title>
-    <link rel="stylesheet" href="../css/reset.css?v=1214e" />
-    <link rel="stylesheet" href="../css/variables.css?v=1214e" />
-    <link rel="stylesheet" href="../css/pages/home-notes.css?v=1214e" />
+    <link rel="stylesheet" href="../css/reset.css?v=1215a" />
+    <link rel="stylesheet" href="../css/variables.css?v=1215a" />
+    <link rel="stylesheet" href="../css/pages/home-notes.css?v=1215a" />
     <link
       rel="stylesheet"
-      href="../css/pages/consultations.css?v=1214e"
+      href="../css/pages/consultations.css?v=1215a"
     />
-    <link rel="stylesheet" href="../css/pages/reviews.css?v=1214e" />
-    <link rel="stylesheet" href="../css/pages/app-skin.css?v=1214e" />
+    <link rel="stylesheet" href="../css/pages/reviews.css?v=1215a" />
+    <link rel="stylesheet" href="../css/pages/app-skin.css?v=1215a" />
+    <link rel="stylesheet" href="../css/pages/design-match.css?v=1215a" />
   </head>
   <body data-tab="consultations" class="app-skin consultation-page">
     <a class="skip" href="#main">본문으로 이동</a>
@@ -55,21 +56,19 @@
         ></section>
         <p id="report-status" class="status" role="status"></p>
         <article id="report-content" hidden>
-          <p class="consultation-report-eyebrow">상담을 실행으로 이어가세요</p>
-          <h2>나만의 전략 보고서</h2>
-          <p id="report-created-at"></p>
-          <section class="consultation-card">
-            <h3>핵심 조언</h3>
-            <p id="report-summary"></p>
+          <section>
+            <h2>핵심 조언 <span id="report-summary-count"></span></h2>
+            <ol id="report-summary"></ol>
           </section>
-          <section class="consultation-card">
-            <h3>바로 실행할 일</h3>
+          <section>
+            <h2>지금 할 일 <span id="report-checklist-count"></span></h2>
             <ul id="report-checklist"></ul>
           </section>
-          <section class="consultation-card">
-            <h3>주의할 점</h3>
+          <section id="report-risks-section">
+            <h3>다시 확인할 것</h3>
             <ul id="report-risks"></ul>
           </section>
+          <p id="report-created-at"></p>
           <p class="consultation-disclaimer">
             AI가 정리한 내용이에요. 중요한 결정 전에는 원래 상담 내용과 함께
             확인해주세요.
@@ -82,7 +81,7 @@
       <p id="notice-body"></p>
       <form method="dialog"><button class="primary">확인</button></form>
     </dialog>
-    <script type="module" src="../js/pages/report.js?v=1214e"></script>
-      <script type="module" src="../js/pages/app-skin.js?v=1214e"></script>
+    <script type="module" src="../js/pages/report.js?v=1215a"></script>
+      <script type="module" src="../js/pages/app-skin.js?v=1215a"></script>
   </body>
 </html>
