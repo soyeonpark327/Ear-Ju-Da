@@ -3,19 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>내 포인트 | 이어주다</title>
-    <link rel="stylesheet" href="../css/reset.css?v=1214e" />
-    <link rel="stylesheet" href="../css/variables.css?v=1214e" />
-    <link rel="stylesheet" href="../css/pages/home-notes.css?v=1214e" />
-    <link rel="stylesheet" href="../css/pages/points.css?v=1214e" />
-    <link rel="stylesheet" href="../css/pages/app-skin.css?v=1214e" />
+    <title>포인트 충전 | 이어주다</title>
+    <link rel="stylesheet" href="../css/reset.css?v=1215a" />
+    <link rel="stylesheet" href="../css/variables.css?v=1215a" />
+    <link rel="stylesheet" href="../css/pages/home-notes.css?v=1215a" />
+    <link rel="stylesheet" href="../css/pages/points.css?v=1215a" />
+    <link rel="stylesheet" href="../css/pages/app-skin.css?v=1215a" />
+    <link rel="stylesheet" href="../css/pages/design-match.css?v=1215a" />
   </head>
-  <body data-tab="mypage" class="app-skin points-page">
+  <body class="app-skin points-page">
     <a class="skip" href="#main">본문으로 이동</a>
     <div class="app">
       <header class="page-header">
         <a href="mypage.html" data-route aria-label="메인으로 돌아가기">〈</a>
-        <h1>내 포인트</h1>
+        <h1>포인트 충전</h1>
       </header>
       <main id="main" class="points-main">
         <p id="points-status" class="status" role="status"></p>
@@ -26,10 +27,11 @@
           </section>
 
           <section class="points-charge" aria-labelledby="points-charge-title">
-            <h2 id="points-charge-title">포인트 충전</h2>
-            <div id="points-charge-options" class="points-charge-options" role="group" aria-label="충전 금액"></div>
+            <h2 id="points-charge-title">충전할 포인트</h2>
+            <div id="points-charge-options" class="points-charge-options" role="radiogroup" aria-labelledby="points-charge-title"></div>
             <p class="points-charge-note">
-              데모용 충전이에요. 실제 결제는 이뤄지지 않고, 하루 최대 50,000P까지 충전할 수 있어요.
+              <img src="../assets/design/ch-info.svg" width="14" height="14" alt="" />
+              <span>충전한 포인트는 상담 예약과 오답노트 구매에 쓸 수 있어요.<br />데모용 충전이라 실제 결제는 이뤄지지 않고, 하루 최대 50,000P까지 충전돼요.</span>
             </p>
             <p id="points-charge-status" class="status" role="status"></p>
           </section>
@@ -39,6 +41,10 @@
             <ul id="points-history-list" class="points-history-list"></ul>
             <p id="points-history-empty" class="points-empty" hidden>아직 포인트 내역이 없어요.</p>
           </section>
+          <footer class="points-footer">
+            <p><span>충전 후 보유 포인트</span><strong id="points-after"></strong></p>
+            <button type="button" id="points-charge" class="primary">충전하기</button>
+          </footer>
         </div>
       </main>
     </div>
@@ -55,7 +61,7 @@
       <p id="notice-body"></p>
       <form method="dialog"><button class="primary">확인</button></form>
     </dialog>
-    <script type="module" src="../js/pages/points.js?v=1214e"></script>
-    <script type="module" src="../js/pages/app-skin.js?v=1214e"></script>
+    <script type="module" src="../js/pages/points.js?v=1215a"></script>
+    <script type="module" src="../js/pages/app-skin.js?v=1215a"></script>
   </body>
 </html>

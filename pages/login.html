@@ -4,13 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>로그인 | 이어주다</title>
-    <link rel="stylesheet" href="../css/reset.css?v=1214e" />
-    <link rel="stylesheet" href="../css/variables.css?v=1214e" />
-    <link rel="stylesheet" href="../css/pages/home-notes.css?v=1214e" />
-    <link rel="stylesheet" href="../css/pages/login.css?v=1214e" />
-    <link rel="stylesheet" href="../css/pages/app-skin.css?v=1214e" />
+    <link rel="stylesheet" href="../css/reset.css?v=1215a" />
+    <link rel="stylesheet" href="../css/variables.css?v=1215a" />
+    <link rel="stylesheet" href="../css/pages/home-notes.css?v=1215a" />
+    <link rel="stylesheet" href="../css/pages/login.css?v=1215a" />
+    <link rel="stylesheet" href="../css/pages/app-skin.css?v=1215a" />
+    <link rel="stylesheet" href="../css/pages/design-match.css?v=1215a" />
   </head>
-  <body class="app-skin auth-page">
+  <body class="app-skin auth-page" data-form="login">
     <a class="skip" href="#main">본문으로 이동</a>
     <div class="app">
       <header class="page-header">
@@ -18,19 +19,12 @@
         <h1 id="page-title">로그인</h1>
       </header>
       <main id="main" class="auth">
-        <div id="mode-card" class="mode-card">
-          <p>
-            <strong id="mode-name">신입</strong>
-            <span id="mode-desc">창업을 시작하는 청년</span>
+        <div id="mode-card" class="auth-brand">
+          <p class="auth-brand-name">
+            <img src="../assets/design/login-logo.svg" width="15.83" height="15.83" alt="" />이어주다
+            <strong id="mode-name" hidden>신입</strong>
           </p>
-          <a id="mode-change" href="start.html">바꾸기</a>
-        </div>
-        <div class="tabs" role="tablist" aria-label="로그인 또는 회원가입">
-          <button type="button" role="tab" id="tab-login" aria-selected="true">
-            로그인</button
-          ><button type="button" role="tab" id="tab-signup" aria-selected="false">
-            회원가입
-          </button>
+          <p id="mode-desc" class="auth-tagline"></p>
         </div>
 
         <form id="auth-form" novalidate>
@@ -48,18 +42,24 @@
             autocomplete="username"
             autocapitalize="off"
             spellcheck="false"
-            placeholder="이메일 또는 010-1234-5678"
+            placeholder="example@email.com"
             required
           />
           <label class="field-label" for="password">비밀번호</label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autocomplete="current-password"
-            minlength="6"
-            required
-          />
+          <div class="password-box">
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              placeholder="비밀번호 입력"
+              minlength="6"
+              required
+            />
+            <button type="button" id="show-password" aria-label="비밀번호 보기" aria-pressed="false">
+              <img src="../assets/design/login-eye.svg" width="18.67" height="13.67" alt="" />
+            </button>
+          </div>
           <p id="password-hint" class="hint" hidden>6자 이상 입력해주세요.</p>
           <div id="confirm-wrap" hidden>
             <label class="field-label" for="password-confirm">비밀번호 확인</label>
@@ -74,6 +74,11 @@
 
           <p id="auth-status" class="status" role="status"></p>
           <button id="submit" type="submit" class="primary full">로그인</button>
+          <div class="tabs">
+            <button type="button" id="find-password">비밀번호 찾기</button>
+            <button type="button" id="tab-signup">회원가입</button>
+            <button type="button" id="tab-login" hidden>이미 계정이 있어요 · 로그인</button>
+          </div>
         </form>
 
         <section id="social" class="social" aria-labelledby="social-title">
@@ -103,6 +108,15 @@
           </div>
           <p id="social-status" class="hint"></p>
         </section>
+
+        <a id="mode-change" class="auth-switch" href="login.html?mode=veteran">
+          <span class="auth-switch-icon"><img src="../assets/design/login-shield.svg" width="14.83" height="18.5" alt="" /></span>
+          <span>
+            <strong id="mode-change-title">베테랑이신가요?</strong>
+            <span id="mode-change-text">경력을 인증하고 노하우를 나눠 보세요</span>
+          </span>
+          <img src="../assets/design/login-chevron.svg" width="7" height="12" alt="" />
+        </a>
 
         <section id="demo-box" class="demo-box" aria-labelledby="demo-title">
           <h2 id="demo-title">데모 계정으로 둘러보기</h2>
@@ -150,7 +164,7 @@
         </section>
       </main>
     </div>
-    <script type="module" src="../js/pages/login.js?v=1214e"></script>
-      <script type="module" src="../js/pages/app-skin.js?v=1214e"></script>
+    <script type="module" src="../js/pages/login.js?v=1215a"></script>
+      <script type="module" src="../js/pages/app-skin.js?v=1215a"></script>
   </body>
 </html>

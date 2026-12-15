@@ -1,4 +1,7 @@
-import { topSpace, icon } from "./mobile-views.js";
+import { art } from "./art.js";
+import { topSpace } from "./mobile-views.js";
+import { starsRow } from "./review-form.js";
+const stars = (value, size) => starsRow(value, size).outerHTML;
 const rows = [
   {
     initial: "박",
@@ -46,7 +49,7 @@ const rows = [
   },
 ];
 document.body.className = "mobile-design mobile-ui r-reviews-page";
-document.body.innerHTML = `<div class="app r-app">${topSpace()}<header class="v-header"><a href="expert-booking.html?id=preview-lee" aria-label="이전 화면">${icon("back")}</a><h1>위원 프로필</h1></header><main><section class="v-profile"><div class="v-person"><span class="v-avatar">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="7" r="4"/><path d="M4 22v-2a8 8 0 0 1 16 0v2"/></svg>'}</span><div><h2>이승호 위원 <small>♧ 경력 인증</small></h2><p>자동차 부품사 구매팀 32년</p></div></div><div class="v-tags"><span>계약</span><span>구매·조달</span><span>품질 관리</span></div><div class="v-stats"><div>상담<b>146회</b></div><div>다시 찾은 창업가<b>38%</b></div><div>평균 응답<b>2시간</b></div></div></section><nav class="v-tabs"><a href="expert-booking.html?id=preview-lee">소개</a><span aria-current="page">후기 <em>128</em></span><a href="notes.html">오답노트 5</a></nav><section class="v-summary"><div><span class="v-stars">★★★★★</span><b>4.9</b><small>후기 128개</small></div><p>이런 점이 좋았어요</p>${[
+document.body.innerHTML = `<div class="app r-app">${topSpace()}<header class="v-header"><a href="expert-booking.html?id=preview-lee" aria-label="이전 화면">${art("rev-back")}</a><h1>위원 프로필</h1></header><main><section class="v-profile"><div class="v-person"><span class="v-avatar">${art("rev-person")}</span><div><h2>이승호 위원 <small>${art("rev-shield")}경력 인증</small></h2><p>자동차 부품사 구매팀 32년</p></div></div><div class="v-tags"><span>계약</span><span>구매·조달</span><span>품질 관리</span></div><div class="v-stats"><div>상담<b>146회</b></div><div>다시 찾은 창업가<b>38%</b></div><div>평균 응답<b>2시간</b></div></div></section><nav class="v-tabs"><a href="expert-booking.html?id=preview-lee">소개</a><span aria-current="page">후기 <em>128</em></span><a href="notes.html">오답노트 <em>5</em></a></nav><section class="v-summary"><div>${stars(5, 18)}<b>4.9</b><small>후기 128개</small></div><p>이런 점이 좋았어요</p>${[
   ["실무 경험이 풍부해요", 112],
   ["계약서를 같이 봐 줘요", 86],
   ["바로 써먹을 수 있어요", 74],
@@ -57,7 +60,7 @@ document.body.innerHTML = `<div class="app r-app">${topSpace()}<header class="v-
   )
   .join(
     "",
-  )}</section><section class="v-list"><div class="v-filters"><button data-filter="all" aria-pressed="true">전체 128</button><button data-filter="call" aria-pressed="false">통화 상담 84</button><button data-filter="chat" aria-pressed="false">채팅 상담 44</button><button class="v-sort" aria-label="후기 정렬">최신순⌄</button></div><div id="v-rows">${rows.map((r, i) => `<article data-mode="${r.mode}" data-index="${i}"><header><span class="v-initial">${r.initial}</span><div><b>${r.name}</b><p>${r.job}</p></div><time>${r.date}</time></header><div class="v-rating"><span class="v-stars">${"★".repeat(r.stars)}<i>${"★".repeat(5 - r.stars)}</i></span><span>${r.mode === "call" ? "♧ 1시간 통화 상담" : "⌕ 채팅 상담"}</span></div><p class="v-body">${r.body}</p><footer><span>${r.tag}</span><button aria-pressed="false" data-count="${r.count}">${icon("like")} 도움돼요 ${r.count}</button></footer></article>`).join("")}</div><button class="v-more">후기 124개 더 보기</button><p id="v-status" role="status" hidden></p></section></main><footer class="v-book"><div><b>12,000P</b><small>1시간 통화 상담</small></div><a href="expert-booking.html?id=preview-lee&calendar=1">상담 예약하기</a></footer></div>`;
+  )}</section><section class="v-list"><div class="v-filters"><button data-filter="all" aria-pressed="true">전체 128</button><button data-filter="call" aria-pressed="false">통화 상담 84</button><button data-filter="chat" aria-pressed="false">채팅 상담 44</button><button class="v-sort" aria-label="후기 정렬"><span>최신순</span>${art("rev-sort")}</button></div><div id="v-rows">${rows.map((r, i) => `<article class="review-entry" data-mode="${r.mode}" data-index="${i}"><header><span class="v-initial">${r.initial}</span><div><b>${r.name}</b><p>${r.job}</p></div><time>${r.date}</time></header><div class="v-rating">${stars(r.stars, 12)}<span class="v-mode">${art(r.mode === "call" ? "rev-call" : "rev-chat")}${r.mode === "call" ? "1시간 통화 상담" : "채팅 상담"}</span></div><p class="v-body">${r.body}</p><footer><span>${r.tag}</span><button aria-pressed="false" data-count="${r.count}">${art("rev-like")}<span>도움돼요 ${r.count}</span></button></footer></article>`).join("")}</div><button class="v-more">후기 124개 더 보기</button><p id="v-status" role="status" hidden></p></section></main><footer class="v-book"><div><b>12,000P</b><small>1시간 통화 상담</small></div><a href="expert-booking.html?id=preview-lee&calendar=1">상담 예약하기</a></footer></div>`;
 document.querySelectorAll("[data-filter]").forEach(
   (button) =>
     (button.onclick = () => {
@@ -79,12 +82,13 @@ document.querySelectorAll("article footer button").forEach(
     (button.onclick = () => {
       const active = button.getAttribute("aria-pressed") !== "true";
       button.setAttribute("aria-pressed", String(active));
-      button.lastChild.textContent = ` 도움돼요 ${Number(button.dataset.count) + (active ? 1 : 0)}`;
+      button.lastElementChild.textContent = `도움돼요 ${Number(button.dataset.count) + (active ? 1 : 0)}`;
     }),
 );
 document.querySelector(".v-sort").onclick = (event) => {
-  const reverse = event.currentTarget.textContent === "최신순⌄";
-  event.currentTarget.textContent = reverse ? "오래된순⌄" : "최신순⌄";
+  const label = event.currentTarget.firstElementChild;
+  const reverse = label.textContent === "최신순";
+  label.textContent = reverse ? "오래된순" : "최신순";
   const host = document.querySelector("#v-rows");
   [...host.children]
     .sort((a, b) =>

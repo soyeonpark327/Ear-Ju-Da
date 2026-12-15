@@ -1,7 +1,8 @@
 import { inVeteranFlow, veteranRoute } from "./veteran-navigation.js";
 // The actual application uses the same screen components as the supplied design.
 // API values replace only data fields; preview data never reaches live actions.
-import { icon, renderNoteSummary } from "./mobile-views.js";
+import { renderNoteSummary, roomIcon } from "./mobile-views.js";
+import { art, bars } from "./art.js";
 const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)];
 const params = new URLSearchParams(location.search);
@@ -165,7 +166,7 @@ async function mountSocial(type, before) {
   before(box);
   await import("./social-actions.js").catch(() => box.remove());
 }
-function expertCard(e, reason = null) {
+function expertCard(e, i = 0) {
   const a = document.createElement("a");
   a.className = "r-expert";
   a.href = href("expert-booking", { id: e.id });
@@ -175,19 +176,13 @@ function expertCard(e, reason = null) {
   info.append(text("h3", e.name), text("p", e.headline, "r-sub"));
   const career = document.createElement("div");
   career.className = "r-career";
-  career.innerHTML =
-    '<span class="r-bars" aria-hidden="true">' +
-    Array.from(
-      { length: 30 },
-      (_, i) => `<i style="height:${5 + ((i * 7) % 13)}px"></i>`,
-    ).join("") +
-    "</span>";
+  career.innerHTML = bars(["long", "short", "short2"][i % 3]);
   career.append(text("b", (e.career_years || 0) + "년"));
   info.append(
     career,
     text(
       "p",
-      reason || e.career_summary || (e.keywords || []).join(" · "),
+      e.career_summary || (e.keywords || []).join(" · "),
       "r-career-summary",
     ),
   );
@@ -251,7 +246,17 @@ async function home() {
   try {
     const experts = await (await import("../api/experts.js")).getExperts();
     const box = $(".r-expert")?.parentElement;
-    if (box && experts.length) box.replaceChildren(...experts.slice(0, 6).map((e) => expertCard(e)));
+    if (box && experts.length) {
+      const cards = experts.map(expertCard);
+      box.replaceChildren(...cards.slice(0, 3));
+      // 시안처럼 3명만 먼저 보여주고, 더보기를 누르면 이어서 펼친다
+      const more = $(".r-more");
+      more.onclick = (event) => {
+        if (box.children.length >= cards.length) return; // 다 펼쳤으면 베테랑 찾기로 이동
+        event.preventDefault();
+        box.append(...cards.slice(box.children.length, box.children.length + 3));
+      };
+    }
   } catch {
     /* 연결 실패 시 시안 카드 유지 */
   }
@@ -328,7 +333,7 @@ async function profile() {
             : "등록된 조언이 없어요.",
         ),
       );
-    tipLabel.textContent = expanded ? "접기" : tips.length + "개 ›";
+    tipLabel.innerHTML = expanded ? "접기" : tips.length + "개" + art("count-chevron");
     tipLabel.hidden = false;
     tipLabel.disabled = tips.length < 2;
   }
@@ -345,7 +350,7 @@ async function profile() {
     });
     const reviews = actions.querySelectorAll("a")[1];
     reviews.href = href("reviews", { expert: id });
-    reviews.lastChild.textContent = ` 후기 ${e.review_count || 0}개`;
+    reviews.lastElementChild.textContent = `후기 ${e.review_count || 0}개`;
     await profileDetail(e, id, actions);
   }
   if (!$("#r-calendar")) return;
@@ -439,12 +444,18 @@ async function profileDetail(e, id, after) {
   try {
     const all = await (await import("../api/notes.js")).getNotes();
     const mine = all.filter((n) => n.author_id === id);
-    if (mine.length) more.append(text("h2", "이 베테랑의 오답노트"), ...mine.slice(0, 3).map(noteCard));
+    if (mine.length) {
+      const heading = text("h2", "이 베테랑의 오답노트");
+      heading.id = "expert-notes";
+      more.append(heading, ...mine.slice(0, 3).map(noteCard));
+    }
   } catch {
     /* 노트를 못 불러와도 프로필은 보여준다 */
   }
   after.after(more);
   await mountSocial("expert", (box) => more.append(box));
+  if (location.hash === "#expert-notes")
+    requestAnimationFrame(() => $("#expert-notes")?.scrollIntoView({ block: "center" }));
 }
 // 베테랑 찾기: 승인된 베테랑 전체 + 검색
 async function experts() {
@@ -461,7 +472,7 @@ async function experts() {
     try {
       const rows = await api.getExperts({ keyword });
       if (mine !== turn) return;
-      box.replaceChildren(...rows.map((e) => expertCard(e)));
+      box.replaceChildren(...rows.map(expertCard));
       count.textContent = rows.length
         ? `베테랑 ${rows.length}명`
         : "찾는 베테랑이 없어요. 다른 단어로 찾거나 AI 매칭에 고민을 적어 보세요.";
@@ -838,7 +849,7 @@ async function matching() {
       const reply = document.createElement("div");
       reply.className = "r-ai-reply";
       const avatar = text("span", "", "r-ai-avatar");
-      avatar.innerHTML = icon("spark");
+      avatar.innerHTML = art("sparkle-20");
       reply.append(avatar);
       const content = document.createElement("div");
       content.append(
@@ -908,7 +919,7 @@ function noteCard(n) {
   a.className = "r-note";
   a.href = href("note-detail", { id: n.id });
   const head = document.createElement("div");
-  head.append(text("span", "×", "r-cross"));
+  head.innerHTML = art("note-x");
   const content = document.createElement("section");
   content.append(text("h2", n.title));
   const author = text("p", n.author?.profiles?.name || "베테랑");
@@ -1089,7 +1100,7 @@ async function mypage() {
   wallet.querySelector(":scope>p").replaceChildren();
   wallet
     .querySelector(":scope>p")
-    .insertAdjacentHTML("afterbegin", icon("lock"));
+    .insertAdjacentHTML("afterbegin", art("my-lock"));
   wallet
     .querySelector(":scope>p")
     .append(
@@ -1143,7 +1154,9 @@ async function mypage() {
       text("p", "1:1 채팅 상담"),
     );
     row.append(image(null), info, text("b", money(next.price_points) + "P"));
-    a.append(row, text("footer", "상담방은 예약 시간에 열려요"));
+    const footer = text("footer", "상담방은 예약 시간에 열려요");
+    footer.insertAdjacentHTML("afterbegin", roomIcon());
+    a.append(row, footer);
     upcoming.append(a);
   } else
     upcoming.append(
@@ -1160,7 +1173,7 @@ async function mypage() {
     const n = results[1].value[0],
       a = document.createElement("a");
     a.href = href("note-detail", { id: n.id });
-    a.innerHTML = "<span>" + icon("paper") + "</span>";
+    a.innerHTML = "<span>" + art("my-clipboard") + "</span>";
     const content = document.createElement("div");
     content.append(text("p", n.author?.profiles?.name), text("h3", n.title));
     a.append(content);

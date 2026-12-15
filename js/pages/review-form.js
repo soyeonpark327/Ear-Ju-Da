@@ -1,25 +1,42 @@
+import { art } from "./art.js";
 import { demo, status } from "./ui.js";
 export async function reviewApi() {
   return demo ? import("./engagement-demo.js") : import("../api/bookings.js");
 }
+export const starsRow = (value, size = 12) => {
+  const row = document.createElement("span");
+  row.className = `v-stars v-stars-${size}`;
+  row.setAttribute("role", "img");
+  row.setAttribute("aria-label", `별점 5점 중 ${value}점`);
+  const on = Math.round(Number(value) || 0);
+  row.innerHTML = [1, 2, 3, 4, 5]
+    .map((n) => `<i>${art(size === 12 && n > on ? "rev-star12-off" : `rev-star${size}`, n > on ? "off" : "")}</i>`)
+    .join("");
+  return row;
+};
+const node = (tag, text, cls) => {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (text != null) el.textContent = text;
+  return el;
+};
+// 시안의 후기 카드. 상담 방식은 지금 채팅만 있어서 채팅으로 표시한다
 export function reviewCard(review) {
-  const article = document.createElement("article");
-  article.className = "review-entry";
-  for (const [tag, text] of [
-    [
-      "p",
-      `${"★".repeat(Math.max(0, Math.min(5, Number(review.rating) || 0)))} · ${review.rating}/5`,
-    ],
-    ["p", review.content || "내용 없이 별점만 남긴 후기예요."],
-    [
-      "small",
-      `${review.youth?.name || "사용자"} · ${new Date(review.created_at).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" })}`,
-    ],
-  ]) {
-    const el = document.createElement(tag);
-    el.textContent = text;
-    article.append(el);
-  }
+  const article = node("article", null, "review-entry");
+  const name = review.youth?.name || "사용자";
+  const head = node("header");
+  const person = node("div");
+  person.append(node("b", name), node("p", "상담 완료"));
+  head.append(
+    node("span", name.slice(0, 1), "v-initial"),
+    person,
+    node("time", new Date(review.created_at).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" })),
+  );
+  const rating = node("div", null, "v-rating");
+  const mode = node("span", null, "v-mode");
+  mode.innerHTML = `${art("rev-chat")}채팅 상담`;
+  rating.append(starsRow(Math.max(0, Math.min(5, Number(review.rating) || 0))), mode);
+  article.append(head, rating, node("p", review.content || "내용 없이 별점만 남긴 후기예요.", "v-body"));
   return article;
 }
 let sequence = 0;
