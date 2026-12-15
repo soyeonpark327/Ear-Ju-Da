@@ -1,23 +1,17 @@
-import { MODES, saveMode } from "./mode.js";
+import { MODES } from "./mode.js";
 
+// 오프닝이 끝나면 로그인한 사람은 자기 홈으로, 아니면 로그인 화면으로 보낸다
 const next = new URLSearchParams(location.search).get("next");
-document.querySelectorAll("[data-mode]").forEach((link) => {
-  const url = new URL(link.href);
-  if (next) url.searchParams.set("next", next);
-  link.href = url.href;
-  link.addEventListener("click", () => saveMode(link.dataset.mode));
-});
-
-// 이미 로그인했으면 고르지 않고 자기 화면으로
-(async () => {
+const login = `login.html?mode=youth${next ? `&next=${encodeURIComponent(next)}` : ""}`;
+async function destination() {
   try {
     const me = await (await import("../api/auth.js")).getMyProfile();
-    if (!me || me.role_confirmed === false) return;
-    // 오프닝 중이면 역할 선택 화면을 비추지 않고 바로 넘어간다
-    document.documentElement.classList.add("splash-hold");
-    await window.splashDone;
-    location.replace((MODES[me.role] ?? MODES.youth).home);
+    return me && me.role_confirmed !== false ? (MODES[me.role] ?? MODES.youth).home : login;
   } catch {
-    // 확인하지 못하면 선택 화면을 그대로 둔다
+    return login;
   }
-})();
+}
+// 서버 응답이 늦어도 첫 화면에 갇히지 않게 한다
+const limit = new Promise((done) => setTimeout(done, 5000, login));
+const [target] = await Promise.all([Promise.race([destination(), limit]), window.splashDone]);
+location.replace(target);

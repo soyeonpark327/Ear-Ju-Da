@@ -4,24 +4,24 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>로그인 | 이어주다</title>
-    <link rel="stylesheet" href="../css/reset.css?v=1215a" />
-    <link rel="stylesheet" href="../css/variables.css?v=1215a" />
-    <link rel="stylesheet" href="../css/pages/home-notes.css?v=1215a" />
-    <link rel="stylesheet" href="../css/pages/login.css?v=1215a" />
-    <link rel="stylesheet" href="../css/pages/app-skin.css?v=1215a" />
-    <link rel="stylesheet" href="../css/pages/design-match.css?v=1215a" />
+    <link rel="stylesheet" href="../css/reset.css?v=1216a" />
+    <link rel="stylesheet" href="../css/variables.css?v=1216a" />
+    <link rel="stylesheet" href="../css/pages/home-notes.css?v=1216a" />
+    <link rel="stylesheet" href="../css/pages/login.css?v=1216a" />
+    <link rel="stylesheet" href="../css/pages/app-skin.css?v=1216a" />
+    <link rel="stylesheet" href="../css/pages/design-match.css?v=1216a" />
   </head>
   <body class="app-skin auth-page" data-form="login">
     <a class="skip" href="#main">본문으로 이동</a>
     <div class="app">
       <header class="page-header">
-        <a href="start.html" id="back" aria-label="이전 화면으로 돌아가기"><img src="../assets/veteran/icons/back.svg" alt="" /></a>
+        <a href="home.html" id="back" aria-label="이전 화면으로 돌아가기"><img src="../assets/veteran/icons/back.svg" alt="" /></a>
         <h1 id="page-title">로그인</h1>
       </header>
       <main id="main" class="auth">
         <div id="mode-card" class="auth-brand">
           <p class="auth-brand-name">
-            <img src="../assets/design/login-logo.svg" width="15.83" height="15.83" alt="" />이어주다
+            <img src="../assets/design/logo.png" width="94" height="31.4" alt="이어주다" />
             <strong id="mode-name" hidden>신입</strong>
           </p>
           <p id="mode-desc" class="auth-tagline"></p>
@@ -34,7 +34,7 @@
             <input id="name" name="name" autocomplete="name" maxlength="30" />
           </fieldset>
 
-          <label class="field-label" for="email">이메일 또는 휴대폰 번호</label>
+          <label class="field-label" for="email" id="email-label">이메일</label>
           <input
             id="email"
             name="email"
@@ -164,7 +164,7 @@
         </section>
       </main>
     </div>
-    <script type="module" src="../js/pages/login.js?v=1215a"></script>
-      <script type="module" src="../js/pages/app-skin.js?v=1215a"></script>
+    <script type="module" src="../js/pages/login.js?v=1216a"></script>
+      <script type="module" src="../js/pages/app-skin.js?v=1216a"></script>
   </body>
 </html>
