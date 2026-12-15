@@ -85,3 +85,102 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* 오프닝: 그라데이션이 한 번 지나가고 역할 선택 화면이 나타난다 */
+.splash {
+  display: none;
+}
+.splash-on .splash {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: block;
+  max-width: 402px;
+  margin: 0 auto;
+  overflow: hidden;
+  background: #35c9ea;
+}
+.splash-on body {
+  overflow: hidden;
+}
+.splash-bg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.18) translateY(-5%);
+}
+.splash-title {
+  position: absolute;
+  top: 44.4%;
+  left: 0;
+  right: 0;
+  color: #fff;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 22px;
+}
+.splash-title > * {
+  opacity: 0;
+}
+.splash-title img {
+  display: block;
+  margin: -6px auto 0;
+}
+.splash-go .splash {
+  animation: splash-out 0.55s 1.9s ease-in-out forwards;
+}
+.splash-hold .splash {
+  animation: none;
+}
+.splash-go .splash-bg {
+  animation: splash-sweep 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+.splash-go .splash-title > * {
+  animation: splash-rise 0.7s 0.25s ease-out forwards;
+}
+.splash-go .splash-title img {
+  animation-delay: 0.5s;
+}
+.splash-go .start {
+  animation: start-in 0.6s 1.95s ease-out backwards;
+}
+@keyframes splash-sweep {
+  to {
+    transform: none;
+  }
+}
+@keyframes splash-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes splash-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes start-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash-bg {
+    transform: none;
+  }
+  .splash-go .splash-bg,
+  .splash-go .start {
+    animation: none;
+  }
+  .splash-go .splash-title > * {
+    animation: none;
+    opacity: 1;
+  }
+}

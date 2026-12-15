@@ -1,0 +1,28 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="41.6" height="19.8" viewBox="0 0 41.6 19.8" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Frame 12">
+<line id="Line 1" x1="1" y1="8.4" x2="1" y2="14.4" stroke-width="2" stroke="#BDD1D4"/>
+<line id="Line 2" x1="4.8" y1="4.4" x2="4.8" y2="14.4" stroke-width="2" stroke="#27C9ED"/>
+<line id="Line 3" x1="8.60001" y1="8.4" x2="8.60001" y2="14.4" stroke-width="2" stroke="#BDD1D4"/>
+<line id="Line 4" x1="12.4" y1="8.4" x2="12.4" y2="14.4" stroke-width="2" stroke="#BDD1D4"/>
+<line id="Line 5" x1="16.2" y1="1.4" x2="16.2" y2="14.4" stroke-width="2" stroke="#27C9ED"/>
+<line id="Line 6" x1="20" y1="5.4" x2="20" y2="14.4" stroke-width="2" stroke="#BDD1D4"/>
+<line id="Line 7" x1="23.8" y1="7.4" x2="23.8" y2="14.4" stroke-width="2" stroke="#BDD1D4"/>
+<line id="Line 8" x1="27.6" y1="3.4" x2="27.6" y2="14.4" stroke-width="2" stroke="#27C9ED"/>
+<line id="Line 9" x1="31.4" y1="2.4" x2="31.4" y2="14.4" stroke-width="2" stroke="#27C9ED"/>
+<g id="Line 10" filter="url(#filter0_d_0_48)">
+<line x1="35.2" y1="5.4" x2="35.2" y2="14.4" stroke-width="2" stroke="#27C9ED"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_d_0_48" x="28.8" y="0" width="12.8" height="19.8" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="2.7"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.152941 0 0 0 0 0.788235 0 0 0 0 0.929412 0 0 0 1 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_48"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_48" result="shape"/>
+</filter>
+</defs>
+</svg>

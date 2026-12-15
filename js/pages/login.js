@@ -37,11 +37,13 @@ if (query.get("mode") !== appMode) {
   history.replaceState(null, "", url);
 }
 const MODE_TEXT = {
-  youth: ["창업을 시작하는 청년", "베테랑에게 상담받고 오답노트를 읽을 수 있어요."],
-  veteran: ["경험을 나누는 베테랑", "가입한 뒤 경력 증명서를 올리면 관리자가 확인해요."],
+  youth: ["수십 년 현장 경험을 가진 베테랑과\n지금 바로 연결해 보세요", "베테랑에게 상담받고 오답노트를 읽을 수 있어요."],
+  veteran: ["현장에서 쌓은 경험을 나누고\n다음 세대 창업을 이어 주세요", "가입한 뒤 경력 증명서를 올리면 관리자가 확인해요."],
 };
 document.body.dataset.mode = appMode;
 $("mode-name").textContent = MODES[appMode].name;
+// 시안의 신입 로그인에는 표시가 없다. 경력자 로그인일 때만 알려 준다
+$("mode-name").hidden = appMode === "youth";
 $("mode-desc").textContent = MODE_TEXT[appMode][0];
 $("signup-note").textContent = MODE_TEXT[appMode][1];
 document.querySelectorAll("[data-for]").forEach((button) => (button.hidden = button.dataset.for !== appMode));
@@ -84,7 +86,16 @@ async function goAfterLogin() {
 {
   const start = new URL("start.html", location.href);
   if (query.get("next")) start.searchParams.set("next", query.get("next"));
-  $("back").href = $("mode-change").href = start.href;
+  $("back").href = start.href;
+  // 아래 카드: 신입 로그인에서는 경력자로, 경력자 로그인에서는 신입으로 바꾼다
+  const other = appMode === "youth" ? "veteran" : "youth";
+  const change = new URL(location.href.split("#")[0]);
+  change.searchParams.set("mode", other);
+  $("mode-change").href = change.href;
+  if (other === "youth") {
+    $("mode-change-title").textContent = "창업을 준비 중이신가요?";
+    $("mode-change-text").textContent = "베테랑의 오답노트와 상담을 만나 보세요";
+  }
 }
 
 // Supabase 에러 메시지를 한국어로
@@ -102,8 +113,10 @@ function friendly(message = "") {
 function setMode(value) {
   mode = value;
   const signup = mode === "signup";
-  $("tab-login").setAttribute("aria-selected", String(!signup));
-  $("tab-signup").setAttribute("aria-selected", String(signup));
+  document.body.dataset.form = mode;
+  $("tab-login").hidden = !signup;
+  $("find-password").hidden = signup;
+  $("tab-signup").hidden = signup;
   $("signup-fields").hidden = !signup;
   $("password-hint").hidden = !signup;
   $("confirm-wrap").hidden = !signup;
@@ -117,6 +130,15 @@ function setMode(value) {
   status("auth-status", "");
 }
 $("tab-login").onclick = () => setMode("login");
+$("find-password").onclick = () => {
+  $("auth-status").classList.add("ok");
+  status("auth-status", "비밀번호 찾기는 아직 준비 중이에요.");
+};
+$("show-password").onclick = () => {
+  const show = $("password").type === "password";
+  $("password").type = show ? "text" : "password";
+  $("show-password").setAttribute("aria-pressed", String(show));
+};
 $("tab-signup").onclick = () => setMode("signup");
 $("page-title").textContent = `${MODES[appMode].name} 로그인`;
 document.title = `${MODES[appMode].name} 로그인 | 이어주다`;
@@ -253,8 +275,9 @@ $("logout").onclick = async () => {
 
 // ---------- 역할 선택 (소셜 가입자가 처음 로그인했을 때) ----------
 function showChooseRole() {
-  ["auth-form", "demo-box", "social", "signed-in", "mode-card"].forEach((id) => ($(id).hidden = true));
+  ["auth-form", "demo-box", "social", "signed-in", "mode-card", "mode-change"].forEach((id) => ($(id).hidden = true));
   document.querySelector(".tabs").hidden = true;
+  document.body.dataset.form = "other";
   $("choose-role").hidden = false;
   $("page-title").textContent = "가입 마무리";
   document.title = "가입 마무리 | 이어주다";
@@ -316,7 +339,8 @@ if (fnTokenHash) {
     document.querySelector(".tabs").hidden = true;
     $("demo-box").hidden = true;
     $("social").hidden = true;
-    $("mode-card").hidden = true;
+    $("mode-card").hidden = $("mode-change").hidden = true;
+    document.body.dataset.form = "other";
     $("signed-in").hidden = false;
     $("continue").href = destination(me.role);
     $("back").href = destination(me.role);
